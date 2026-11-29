@@ -4,7 +4,7 @@ Static bilingual portfolio for https://selimoglu.org/. English lives at `/`; Tur
 
 ## Source and preview
 
-Edit `src/page.html` for content/styles and `assets/site-v8.js` for interactions, then run:
+Edit `src/page.html` for content/styles and `assets/site-v9.js` for interactions, then run:
 
 ```powershell
 python tools/build-site.py
@@ -19,15 +19,15 @@ Project search works across both languages. Category filters, keyboard selection
 
 ## Design and motion
 
-The opening screen uses the chartreuse seed from the Foundry mark against a slate workbench. A responsive image of the Sheet Sentry interface leads into its project details. The titanium sculpture still informs the mark, and related editorial artwork supports the approach section. Display type is Fraunces and text is Instrument Sans. Both are self-hosted, with metric-matched Georgia and Arial fallbacks. See ASSETS.md for font and image sources.
+The opening screen pairs the titanium Foundry sculpture with a short introduction, the project count and direct access to the project index. The responsive composition keeps the introduction first on narrow screens. The studio’s method is illustrated with related editorial artwork. Display type is Fraunces and text is Instrument Sans. Both are self-hosted, with metric-matched Georgia and Arial fallbacks. See ASSETS.md for font and image sources.
 
-The featured project links work as HTML anchors. With JavaScript they reveal the matching project, clear stale filters, and move keyboard focus to its heading. They preserve the project fragment on a language switch. CSS reveals the featured interface on entry only when reduced motion is off. The main copy stays visible while project selection, section entrances and the approach timeline gain motion progressively.
+The featured project links work as HTML anchors. With JavaScript they reveal the matching project, clear stale filters, and move keyboard focus to its heading. They preserve the project fragment on a language switch. The main copy stays visible while section transitions and the approach timeline gain motion progressively. Hero filaments can be paused. They stay still when reduced motion is enabled and use fewer frames on narrow screens.
 
 The accessibility review in the repository root describes the layout before this redesign. Project keyboard navigation, modal focus recovery and responsive reflow are checked in the browser after a build.
 
 ## Images
 
-PNG masters, full-size lossless project WebPs and editorial art sources are retained for recovery. The opening uses the 480 and 800 pixel Sheet Sentry WebP previews. The original stays available in the project dialog. Only referenced delivery files are published. `tools/optimize-previews.py` uses Pillow to regenerate 480/800px previews, comparing lossy and lossless encodings and retaining the smaller result. Decision Recheck and Handrail use their compact full original instead of the larger 800px candidate. The full original remains available in the zoom dialog. See `ASSETS.md` for provenance and the social-card renderer.
+PNG masters, full-size lossless project WebPs and editorial art sources are retained for recovery. The featured project links use three 480-pixel WebP screenshots. The original stays available in each project’s dialog. Only referenced delivery files are published. `tools/optimize-previews.py` uses Pillow to regenerate 480/800px previews, comparing lossy and lossless encodings and retaining the smaller result. Decision Recheck and Handrail use their compact full original instead of the larger 800px candidate. The full original remains available in the zoom dialog. See `ASSETS.md` for provenance and the social-card renderer.
 
 ## Publication
 

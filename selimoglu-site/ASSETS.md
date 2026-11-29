@@ -23,7 +23,7 @@ Create an art-directed hero for Selimoglu Idea Foundry, an independent software,
 
 Files: `foundry-hero-v2.png`, `foundry-hero-v2.webp`, `foundry-hero-v2-800.webp`. `foundry-hero-v2-portrait.webp` and `foundry-hero-v2-portrait-640.webp` are an unretouched crop of the same master (x 540 to 1672, full height) for narrow screens.
 
-The filaments that move across the hero are drawn by `assets/site-v6.js` on a canvas over the image. They are code, not part of the generated artwork, and converge on the point where the painted filaments meet the ribbon.
+The filaments that move across the hero are drawn by `assets/site-v9.js` on a canvas over the image. They are code, not part of the generated artwork, and converge on the point where the painted filaments meet the ribbon.
 
 ## Process prompt
 

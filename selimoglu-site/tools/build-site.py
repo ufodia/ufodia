@@ -1,7 +1,7 @@
 """Build crawlable EN/TR pages and discovery files with Python's standard library.
 
 Run: python tools/build-site.py
-Edit src/page.html and assets/site-v8.js, not the generated index pages.
+Edit src/page.html and assets/site-v9.js, not the generated index pages.
 """
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -95,10 +95,10 @@ def fill(value):
 
 
 descriptions = {
-    'en': 'Selimoglu Idea Foundry is an independent R&D studio. Explore working demos and source code for AI review, privacy, document and spreadsheet tools.',
-    'tr': 'Selimoglu Idea Foundry bağımsız bir yazılım ve Ar-Ge atölyesidir. Yapay zekâ çıktıları, gizlilik, belge ve tablo araçlarının demolarını ve kaynak kodunu keşfedin.'
+    'en': 'An independent software studio testing ideas in the open. Explore projects in AI review, privacy, documents and spreadsheets.',
+    'tr': 'Bağımsız bir yazılım atölyesi. Yapay zekâ inceleme, gizlilik, belge ve elektronik tablo projelerini deneyin, kaynak kodlarını inceleyin.'
 }
-titles = {'en': 'Selimoglu Idea Foundry — Open software experiments', 'tr': 'Selimoglu Idea Foundry — Açık yazılım deneyleri'}
+titles = {'en': 'Selimoglu Idea Foundry | Open Software Experiments', 'tr': 'Selimoglu Idea Foundry | Açık Yazılım Deneyleri'}
 project_records = []
 for language in ('en', 'tr'):
     document = deepcopy(source)
@@ -178,7 +178,7 @@ for language in ('en', 'tr'):
   <url><loc>https://selimoglu.org/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://selimoglu.org/tr/</loc><lastmod>2026-11-30</lastmod></url>
 </urlset>
-''', encoding='utf-8', newline='\n')
+''', encoding='utf-8')
 (ROOT / 'robots.txt').write_text('User-agent: *\nDisallow: /nope/\n\nSitemap: https://selimoglu.org/sitemap.xml\n', encoding='utf-8', newline='\n')
 overview = '''# Selimoglu Idea Foundry
 
