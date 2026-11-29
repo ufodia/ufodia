@@ -1,7 +1,7 @@
 """Build crawlable EN/TR pages and discovery files with Python's standard library.
 
 Run: python tools/build-site.py
-Edit src/page.html and assets/site-v9.js, not the generated index pages.
+Edit src/page.html and assets/site-v10.js, not the generated index pages.
 """
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -135,6 +135,11 @@ for language in ('en', 'tr'):
                 node.attrs['content'] = 'en_US' if language == 'tr' else 'tr_TR'
             elif key in ('og:image:alt', 'twitter:image:alt') and language == 'tr':
                 node.attrs['content'] = 'Selimoglu Idea Foundry logosu. Ideas take shape. Yazılım deneyleri, pratik araçlar ve yeni olasılıklar.'
+
+    picker = next(node for node in all_nodes if node.attrs.get('id') == 'project-picker')
+    for option in (node for node in all_nodes if 'data-select' in node.attrs):
+        name = text(next(node for node in nodes(option) if node.tag == 'strong'))
+        picker.children.append(Node('option', {'value': option.attrs['data-select']}, [name]))
 
     page_url = BASE + ('tr/' if language == 'tr' else '')
     head = next(node for node in all_nodes if node.tag == 'head')
