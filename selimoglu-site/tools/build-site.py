@@ -106,7 +106,7 @@ for language in ('en', 'tr'):
     for node in all_nodes:
         if 'data-en' in node.attrs and 'data-tr' in node.attrs:
             node.children = [fill(node.attrs['data-' + language])]
-        for attr in ('alt', 'aria', 'placeholder'):
+        for attr in ('alt', 'aria', 'placeholder', 'href'):
             translated = node.attrs.get('data-' + language + '-' + attr)
             if translated is not None:
                 node.attrs['aria-label' if attr == 'aria' else attr] = fill(translated)
@@ -175,8 +175,8 @@ for language in ('en', 'tr'):
 
 (ROOT / 'sitemap.xml').write_text('''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://selimoglu.org/</loc><lastmod>2026-11-17</lastmod></url>
-  <url><loc>https://selimoglu.org/tr/</loc><lastmod>2026-11-17</lastmod></url>
+  <url><loc>https://selimoglu.org/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://selimoglu.org/tr/</loc><lastmod>2026-11-29</lastmod></url>
 </urlset>
 ''', encoding='utf-8')
 (ROOT / 'robots.txt').write_text('User-agent: *\nDisallow: /nope/\n\nSitemap: https://selimoglu.org/sitemap.xml\n', encoding='utf-8')
