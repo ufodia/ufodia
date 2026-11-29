@@ -1,7 +1,7 @@
 """Build crawlable EN/TR pages and discovery files with Python's standard library.
 
 Run: python tools/build-site.py
-Edit src/page.html and assets/site-v6.js, not the generated index pages.
+Edit src/page.html and assets/site-v8.js, not the generated index pages.
 """
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -95,10 +95,10 @@ def fill(value):
 
 
 descriptions = {
-    'en': 'Selimoglu Idea Foundry is an independent software and R&D atelier. Explore open-source experiments in AI review, privacy, documents and practical tools.',
-    'tr': 'Selimoglu Idea Foundry bağımsız bir yazılım ve Ar-Ge atölyesidir. Yapay zekâ inceleme, gizlilik, belge ve pratik araç projelerini keşfedin.'
+    'en': 'Selimoglu Idea Foundry is an independent software and R&D atelier. Explore source code, demos and real interfaces in AI review, privacy, document and spreadsheet tools.',
+    'tr': 'Selimoglu Idea Foundry bağımsız bir yazılım ve Ar-Ge atölyesidir. Yapay zekâ çıktıları, gizlilik, belge ve tablo araçlarının demolarını ve kaynak kodunu keşfedin.'
 }
-titles = {'en': 'Selimoglu Idea Foundry — Ideas take shape', 'tr': 'Selimoglu Idea Foundry — Fikirler şekil alır'}
+titles = {'en': 'Selimoglu Idea Foundry — Open software experiments', 'tr': 'Selimoglu Idea Foundry — Açık yazılım deneyleri'}
 project_records = []
 for language in ('en', 'tr'):
     document = deepcopy(source)
@@ -175,11 +175,11 @@ for language in ('en', 'tr'):
 
 (ROOT / 'sitemap.xml').write_text('''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://selimoglu.org/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://selimoglu.org/tr/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://selimoglu.org/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://selimoglu.org/tr/</loc><lastmod>2026-11-30</lastmod></url>
 </urlset>
-''', encoding='utf-8')
-(ROOT / 'robots.txt').write_text('User-agent: *\nDisallow: /nope/\n\nSitemap: https://selimoglu.org/sitemap.xml\n', encoding='utf-8')
+''', encoding='utf-8', newline='\n')
+(ROOT / 'robots.txt').write_text('User-agent: *\nDisallow: /nope/\n\nSitemap: https://selimoglu.org/sitemap.xml\n', encoding='utf-8', newline='\n')
 overview = '''# Selimoglu Idea Foundry
 
 > Selimoglu Idea Foundry is an independent software and R&D atelier exploring AI review, privacy, documents and practical tools.

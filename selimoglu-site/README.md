@@ -4,7 +4,7 @@ Static bilingual portfolio for https://selimoglu.org/. English lives at `/`; Tur
 
 ## Source and preview
 
-Edit `src/page.html` for content/styles and `assets/site-v6.js` for interactions, then run:
+Edit `src/page.html` for content/styles and `assets/site-v8.js` for interactions, then run:
 
 ```powershell
 python tools/build-site.py
@@ -19,17 +19,15 @@ Project search works across both languages. Category filters, keyboard selection
 
 ## Design and motion
 
-The palette comes from the artwork and the mark: midnight and titanium are sampled from the hero image, and chartreuse is the mark's seed. The mark itself (`assets/foundry-mark-v3.svg`) is the hero sculpture reduced to a sign: the faceted S drawn as a folded titanium ribbon with the seed at its tip. Display type is Fraunces and text is Instrument Sans, both self-hosted from `assets/fonts/` as single subset WOFF2 files (74 KB together) with metric-matched Georgia and Arial fallbacks. `tools/build-fonts.py` rebuilds them from the upstream variable TTFs; see `ASSETS.md`.
+The opening screen uses the chartreuse seed from the Foundry mark against a slate workbench. A responsive image of the Sheet Sentry interface leads into its project details. The titanium sculpture still informs the mark, and related editorial artwork supports the approach section. Display type is Fraunces and text is Instrument Sans. Both are self-hosted, with metric-matched Georgia and Arial fallbacks. See ASSETS.md for font and image sources.
 
-One idea runs through the motion: things arrive loose and resolve. The hero line goes from a light, soft cut to a heavy, sharp one across its three words and animates the same way on load, section headings do the same as they enter, and a canvas of live filaments flows from the page edge into the sculpture, continuing the lines painted in the artwork. The canvas pauses when the hero is off screen or the tab is hidden.
+The featured project links work as HTML anchors. With JavaScript they reveal the matching project, clear stale filters, and move keyboard focus to its heading. They preserve the project fragment on a language switch. CSS reveals the featured interface on entry only when reduced motion is off. The main copy stays visible while project selection, section entrances and the approach timeline gain motion progressively.
 
-A script in the head adds `.motion` to the root only when reduced motion is not requested, and every rule that hides or moves content needs that class. With reduced motion, or without JavaScript, the page renders in its final state and the filaments are drawn once as a still frame. Scroll-triggered states are armed by `site-v6.js` itself, so a script that fails to load cannot leave content hidden.
-
-The accessibility review in the repository root describes the layout before this redesign. Keyboard behaviour, the tab pattern, focus rings per surface, reflow breakpoints and forced-colours rules were carried over, but the measurements in that review have not been repeated.
+The accessibility review in the repository root describes the layout before this redesign. Project keyboard navigation, modal focus recovery and responsive reflow are checked in the browser after a build.
 
 ## Images
 
-PNG masters, full-size lossless project WebPs and editorial art sources are retained for recovery. The hero is shown whole and dissolves into the page at its left and lower edges; below 900px a portrait crop of the same master (`foundry-hero-v2-portrait*.webp`) keeps the sculpture large. Only referenced delivery files are published. `tools/optimize-previews.py` uses Pillow to regenerate 480/800px previews, comparing lossy and lossless encodings and retaining the smaller result. Decision Recheck and Handrail use their compact full original instead of the larger 800px candidate. The full original remains available in the zoom dialog. See `ASSETS.md` for provenance and the social-card renderer.
+PNG masters, full-size lossless project WebPs and editorial art sources are retained for recovery. The opening uses the 480 and 800 pixel Sheet Sentry WebP previews. The original stays available in the project dialog. Only referenced delivery files are published. `tools/optimize-previews.py` uses Pillow to regenerate 480/800px previews, comparing lossy and lossless encodings and retaining the smaller result. Decision Recheck and Handrail use their compact full original instead of the larger 800px candidate. The full original remains available in the zoom dialog. See `ASSETS.md` for provenance and the social-card renderer.
 
 ## Publication
 
@@ -38,7 +36,7 @@ python tools/build-site.py
 python tools/package-site.py --output site-release.zip
 ```
 
-Upload the reviewed ZIP to the cPanel document root and extract it there. It contains only public pages, discovery files and referenced assets; assets precede HTML. It excludes `src/`, `tools/`, documentation, PNG masters and unused derivatives. Preserve `nope/`, ownership verification files, `assets/site-v3.js`, `assets/site-v4.js`, `assets/site-v5.js` and unrelated server configuration. Cached older HTML may still request those script versions. The server already provides gzip and one-week image caching; no server configuration change is required. The font files are new: after the first deployment, check that `.woff2` is served as `font/woff2`, and change the versioned file name rather than overwriting a font behind a cached URL.
+Upload the reviewed ZIP to the cPanel document root and extract it there. It contains only public pages, discovery files and referenced assets; assets precede HTML. It excludes `src/`, `tools/`, documentation, PNG masters and unused derivatives. Preserve `nope/`, ownership verification files, `assets/site-v3.js`, `assets/site-v4.js`, `assets/site-v5.js`, `assets/site-v6.js`, `assets/site-v7.js` and unrelated server configuration. Cached older HTML may still request those script versions. The server already provides gzip and one-week image caching; no server configuration change is required. The font files are new: after the first deployment, check that `.woff2` is served as `font/woff2`, and change the versioned file name rather than overwriting a font behind a cached URL.
 
 `BingSiteAuth.xml` is Bing's public site-verification file. Keep it at the production document root; the packaging script includes it when present. It preserves Bing ownership across future deployments without connecting the Search Console account.
 
