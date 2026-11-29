@@ -95,7 +95,7 @@ def fill(value):
 
 
 descriptions = {
-    'en': 'Selimoglu Idea Foundry is an independent software and R&D atelier. Explore source code, demos and real interfaces in AI review, privacy, document and spreadsheet tools.',
+    'en': 'Selimoglu Idea Foundry is an independent R&D studio. Explore working demos and source code for AI review, privacy, document and spreadsheet tools.',
     'tr': 'Selimoglu Idea Foundry bağımsız bir yazılım ve Ar-Ge atölyesidir. Yapay zekâ çıktıları, gizlilik, belge ve tablo araçlarının demolarını ve kaynak kodunu keşfedin.'
 }
 titles = {'en': 'Selimoglu Idea Foundry — Open software experiments', 'tr': 'Selimoglu Idea Foundry — Açık yazılım deneyleri'}
