@@ -4,7 +4,7 @@ Static bilingual portfolio for https://selimoglu.org/. English lives at `/`; Tur
 
 ## Source and preview
 
-Edit `src/page.html` for content/styles and `assets/site-v11.js` for interactions, then run:
+Edit `src/page.html` for content/styles and `assets/site-v12.js` plus `assets/plates-v1.js` for interactions, then run:
 
 ```powershell
 python tools/build-site.py
@@ -21,7 +21,13 @@ Project search works across both languages. Category filters, keyboard selection
 
 The opening view uses one projected metal plate per real project. The folded S and chartreuse accent come from the existing Foundry mark. A static frontispiece would introduce the studio but keep discovery a scroll away. The stack links directly to each project's question, demo or setup guide and source. Project numbers in the index correspond to the selector. Instrument Sans sets the headlines and body, Fraunces the questions and display accents. Both are self-hosted with local fallbacks. See ASSETS.md for font and image sources.
 
-Project names link into the catalogue. Use the arrow buttons, arrow keys, Home/End or a horizontal swipe to explore the plates. Project selection updates the text even without Canvas. The projected geometry is drawn on demand in Canvas 2D, with the drawing buffer capped at 1200 × 1000. No WebGL dependency or external scripts are needed. JavaScript-disabled visitors see the original titanium sculpture and can browse all projects via ordinary anchors. Reduced motion disables the unfolding effect and pointer tilt. On small screens the menu is keyboard-accessible and the catalogue switches to a native picker.
+After the opening twist, scrolling fans the plates into a wheel and lays them out in a selectable index. The stack lid carries the selected number and name. Compact layouts offer a native project names menu above the numbered plates. It lists every project alongside its plate number. Larger plates carry the project name as well. Use the grid button to switch without scrolling. Arrow keys, arrow buttons, Home/End, a horizontal swipe or picking a numbered plate update the selected question, description and catalogue link. Those details come from the same project panels as the search index. The transformation follows native scrolling and reverses on the way up. With reduced motion, the two views switch by explicit choice only.
+
+The WebGL 2 renderer in `assets/plates-v1.js` draws on demand, reuses a single bevelled mesh and a monochrome atlas and stops when hidden. No GPU, a missing module or context loss leaves the software Canvas projection and ordinary links available. Without JavaScript, visitors see the original titanium sculpture and can browse every project by anchor. The compact navigation on small screens supports keyboard input, and the catalogue switches to a native picker.
+
+The renderer has a budget of 15 opaque draws per frame, one per project, with no extra lighting passes or particles. Its four mesh levels use 10, 6, 4 or 2 segments per corner (528, 336, 240 or 144 triangles per plate). The level follows the rendered size. Each card occupies one 384 × 224 or 192 × 112 tile in a shared mipmapped atlas. A single orthographic view is capped at 1400 × 1200, or 900 × 880 on narrow layouts. Studio highlights are simulated in the shader. No model, library or texture download is needed.
+
+To check the interaction, preview both languages. Scroll to the circular fan, then the spread, select a plate and use the large project link. Return to the top and repeat with the grid toggle followed by Tab, arrow keys and End. Test with reduced motion and WebGL disabled. On a browser without WebGL the original projected stack and direct project links remain available.
 
 The featured project links work as HTML anchors. With JavaScript they reveal the matching project, clear stale filters, and move keyboard focus to its heading. They preserve the project fragment on a language switch. The main copy stays visible while section transitions and the approach timeline gain motion progressively.
 
@@ -38,7 +44,7 @@ python tools/build-site.py
 python tools/package-site.py --output site-release.zip
 ```
 
-Upload the reviewed ZIP to the cPanel document root and extract it there. It contains only public pages, discovery files and referenced assets; assets precede HTML. It excludes `src/`, `tools/`, documentation, PNG masters and unused derivatives. Preserve `nope/`, ownership verification files, `assets/site-v3.js`, `assets/site-v4.js`, `assets/site-v5.js`, `assets/site-v6.js`, `assets/site-v7.js`, `assets/site-v8.js`, `assets/site-v9.js`, `assets/site-v10.js` and unrelated server configuration. Cached older HTML may still request those script versions. The server already provides gzip and one-week image caching; no server configuration change is required. The font files are new: after the first deployment, check that `.woff2` is served as `font/woff2`, and change the versioned file name rather than overwriting a font behind a cached URL.
+Upload the reviewed ZIP to the cPanel document root and extract it there. It contains only public pages, discovery files and referenced assets; assets precede HTML. It excludes `src/`, `tools/`, documentation, PNG masters and unused derivatives. Preserve `nope/`, ownership verification files, `assets/site-v3.js`, `assets/site-v4.js`, `assets/site-v5.js`, `assets/site-v6.js`, `assets/site-v7.js`, `assets/site-v8.js`, `assets/site-v9.js`, `assets/site-v10.js`, `assets/site-v11.js` and unrelated server configuration. Cached older HTML may still request those script versions. The server already provides gzip and one-week image caching; no server configuration change is required. The font files are new: after the first deployment, check that `.woff2` is served as `font/woff2`, and change the versioned file name rather than overwriting a font behind a cached URL.
 
 `BingSiteAuth.xml` is Bing's public site-verification file. Keep it at the production document root; the packaging script includes it when present. It preserves Bing ownership across future deployments without connecting the Search Console account.
 
