@@ -527,7 +527,8 @@ body{font-size:17px}
 .plate-jump span+span{color:var(--seed)}
 .plate-switch{
   min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;
-  position:absolute;top:0;right:0;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink)
+  position:absolute;top:0;right:0;border-radius:24px;border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  font:600 14px/1.2 var(--sans);letter-spacing:-.015em;gap:8px;padding:0 14px
 }
 .plate-switch[aria-pressed=true],.plate-switch:hover{background:var(--seed);border-color:var(--ink)}
 .plate-index{position:absolute;display:grid;touch-action:pan-y pinch-zoom}
@@ -573,7 +574,18 @@ body{font-size:17px}
 }
 .plate-index button,.plate-switch{cursor:pointer}
 .plate-index button:is(:hover,:focus-visible)::before{outline:2px solid var(--paper);outline-offset:0}
-@media(max-width:900px){.with-plates .folio{margin-top:13px}}
+/* An independent strip leaves the tallest plate clear of the switch on narrow stages. */
+@media(max-width:1160px){
+  .with-plates .folio-stage canvas{top:48px;height:calc(100% - 48px)}
+}
+@media(max-width:900px){
+  .with-plates .folio{margin-top:9px}
+  .with-plates .folio-stage{height:clamp(284px,66vw + 44px,434px)}
+}
+@media(max-width:360px){
+  .plate-switch{padding-inline:10px;gap:6px}
+  .with-plates .plate-names{font-size:14px;gap:6px}
+}
 
 .plate-names{
   display:flex;align-items:center;gap:10px;position:absolute;left:2px;top:4px;min-height:44px;
@@ -601,8 +613,8 @@ body{font-size:17px}
 <div class="folio" role="group" aria-label="Browse projects">
 <div class="folio-stage">
 <canvas id="plates" aria-hidden="true" hidden></canvas>
-<button class="plate-switch" hidden type="button" aria-pressed="false" aria-label="Project grid"><svg aria-hidden="true" viewbox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"></path></svg></button>
-<div class="plate-index" role="group" hidden aria-label="Pick a project to preview"></div>
+<button class="plate-switch" hidden type="button" aria-pressed="false" aria-controls="plate-choices"><span>Project grid</span><svg aria-hidden="true" viewbox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"></path></svg></button>
+<div class="plate-index" id="plate-choices" role="group" hidden aria-label="Pick a project to preview"></div>
 <label class="plate-names" hidden>
 <span>Project names</span>
 <svg width="26" height="26" viewbox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 6 5 5 5-5"></path></svg>

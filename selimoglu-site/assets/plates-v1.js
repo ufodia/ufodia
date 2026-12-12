@@ -60,6 +60,7 @@ window.mountPlates = function ({canvas,deck,items,choose,reduced,fallback,curren
     in vec2 studio;
     uniform vec4 state; // open, enamel, occlusion, glint
     uniform vec2 tile;
+    uniform float sheen;
     uniform sampler2D ink;
     out vec4 color;
     float strip(float v,float w){ return 1.-smoothstep(0.,w,abs(v)); }
@@ -89,6 +90,8 @@ window.mountPlates = function ({canvas,deck,items,choose,reduced,fallback,curren
       if (state.z==0.) stamp = max(stamp*smoothstep(.61,.8,state.x),1.-smoothstep(.27,.53,state.x));
       // The final spread keeps ambient reflections subtle under each title.
       paint = mix(paint,vec3(.84,.85,.82),face * (1.-state.y) * smoothstep(.35,.92,state.x) * .69);
+      // Catch a strip of light before engraving the text, keeping the label dark.
+      paint += vec3(.115,.126,.135)*face*sheen*strip(b+.80-.94*sheen,.76);
       paint = mix(paint,vec3(.069,.101,.111),face*(1.-lettering)*stamp);
       paint += vec3(.54,.57,.6)*rim*max(.12,light) + .10*strip(a-.42,.035);
       color = vec4(paint,1.);
@@ -98,7 +101,7 @@ window.mountPlates = function ({canvas,deck,items,choose,reduced,fallback,curren
   if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   const loc = {};
-  for(const name of ['viewport','basis','origin','radius','state','tile']) loc[name]=gl.getUniformLocation(program,name);
+  for(const name of ['viewport','basis','origin','radius','state','tile','sheen']) loc[name]=gl.getUniformLocation(program,name);
   gl.enable(gl.DEPTH_TEST);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
@@ -185,7 +188,8 @@ window.mountPlates = function ({canvas,deck,items,choose,reduced,fallback,curren
   let amount=0,manual=null,originScroll=0,pointer=null,pointerX=0,pointerY=0;
   let yaw=0,tilt=0,turn=0,visible=true,detached=false;
   const start=performance.now(), pose=new Float32Array(9);
-  const motion=items.map(()=>0);
+  let hovered=-1,focused=-1;
+  const motion=items.map(()=>0), sheen=items.map(()=>0);
   let last=start, loading=!reduced.matches;
   function resize(){
     width=canvas.clientWidth; height=canvas.clientHeight;
@@ -199,13 +203,16 @@ window.mountPlates = function ({canvas,deck,items,choose,reduced,fallback,curren
     mesh(span<260?2:span<360?4:span<520?6:10);
     cols=width/height>1.68||mobile||width<height*1.14?5:3;
     rows=Math.ceil(count/cols);
-    const space=cols===5?52:14;
+    // The layout reserves a control row in CSS on small screens and
+    // within the drawing on wider screens. Hit areas follow the same offset.
+    const inset=canvas.offsetTop;
+    const space=inset?14:58;
     dx=min((width-8)/cols,(height-space-10)/(.64*rows));
     engraving(dx<113);
     dy=dx*.64;
     offY=space/2-6;
     Object.assign(index.style,{
-      top:(height-rows*dy)/2+offY+'px',left:(width-cols*dx)/2+'px',
+      top:inset+(height-rows*dy)/2+offY+'px',left:(width-cols*dx)/2+'px',
       width:cols*dx+'px',height:rows*dy+'px',gridTemplateColumns:'repeat('+cols+',1fr)'
     });
     invalidate();
@@ -219,11 +226,11 @@ window.mountPlates = function ({canvas,deck,items,choose,reduced,fallback,curren
       // then settles in reading order. The middle pose is a complete wheel.
       const f=ease((progress-t*.102)/.372);
       const k=ease((progress-.474-t*.105)/.421);
-      const lift=motion[i], helix=t*PI*2+turn;
+      const lift=motion[i],glow=sheen[i]*k,helix=t*PI*2+turn;
       const twist=-.56+arrival*2.56*t+turn+yaw+(1-arrival)*.86;
       const phi=2*PI*(i>count/2?i-count:i)/count -.22 + (progress-.474)*1.6;
       const angle=mix(mix(twist,-phi-.51,f),0,k);
-      const pitch=mix(mix(-1.075+tilt,-.48,f),-.13,k)+lift*.018;
+      const pitch=mix(mix(-1.075+tilt,-.48,f),-.13,k)+lift*.018+glow*.058;
       const c=cos(angle),s=sin(angle),u=cos(pitch),v=sin(pitch);
       pose.set([c,u*s,v*s, -s,u*c,v*c, 0,-v,u]);
       const x0=span*(sin(helix)*.071+lift*.056);
@@ -233,6 +240,7 @@ window.mountPlates = function ({canvas,deck,items,choose,reduced,fallback,curren
       const y=mix(mix(y0,cos(phi)*edge,f),((rows-1)*.5-Math.floor(i/cols))*dy-offY+lift*2,k);
       const z=mix(mix((.5-t)*span*.31,span*((.5-t)*.78+lift*.06),f),4*lift,k);
       const radius=mix(mix(span*.355,span*.178,f),dx*(.457+lift*.016),k);
+      gl.uniform1f(loc.sheen,glow);
       gl.uniformMatrix3fv(loc.basis,false,pose);
       gl.uniform3f(loc.origin,x,y,z);
       gl.uniform1f(loc.radius,radius);
@@ -288,14 +296,22 @@ window.mountPlates = function ({canvas,deck,items,choose,reduced,fallback,curren
     yaw=move(yaw,pointerX,105);
     tilt=move(tilt,pointerY,105);
     turn=move(turn,sin(current()*.62)*.28,150);
-    for(let i=0;i<count;i++) motion[i]=move(motion[i],i===current()?1:0,78);
+    const highlight=hovered>=0?hovered:focused;
+    for(let i=0;i<count;i++) {
+      motion[i]=move(motion[i],i===current()?1:0,78);
+      sheen[i]=move(sheen[i],i===highlight && amount>=.998?1:0,86);
+    }
     if(!index.hidden && amount<.998) {
       if(index.contains(document.activeElement)||picker===document.activeElement)toggle.focus({preventScroll:true});
+      hovered=focused=-1;
       index.hidden=true;
     }
     if(index.hidden&&amount>=.998)index.hidden=false;
     if(names.hidden!==(index.hidden||!compact))names.hidden=index.hidden||!compact;
-    if(toggle.getAttribute('aria-pressed')!==String(target>=.5)) toggle.setAttribute('aria-pressed',String(target>=.5));
+    // Midway through the wheel the index cannot be used yet. A press
+    // should finish opening it rather than unexpectedly return to the lid.
+    const isOpen=manual===1 || !index.hidden;
+    if(toggle.getAttribute('aria-pressed')!==String(isOpen)) toggle.setAttribute('aria-pressed',String(isOpen));
     deck.style.setProperty('--unfold',amount.toFixed(3));
     draw(amount,loading?arrival:1);
     if(dirty||loading)invalidate();
@@ -315,6 +331,10 @@ window.mountPlates = function ({canvas,deck,items,choose,reduced,fallback,curren
     const button=document.createElement('button'),name=document.createElement('span');
     button.type='button';button.title=link.name;name.textContent=number(i)+' '+link.name;
     button.append(name);index.append(button);
+    on(button,'pointerenter',e=>{if(e.pointerType==='mouse'){hovered=i;invalidate()}});
+    on(button,'pointerleave',()=>{if(hovered===i){hovered=-1;invalidate()}});
+    on(button,'focus',()=>{if(button.matches(':focus-visible')){focused=i;invalidate()}});
+    on(button,'blur',()=>{if(focused===i){focused=-1;invalidate()}});
     on(button,'click',()=>choose(i));
     on(button,'keydown',e=>{
       const positions={ArrowRight:i+1,ArrowLeft:i-1,ArrowDown:i+cols,ArrowUp:i-cols,Home:0,End:count-1};
@@ -369,7 +389,6 @@ window.mountPlates = function ({canvas,deck,items,choose,reduced,fallback,curren
   }
   on(canvas,'webglcontextlost',()=>{detach();fallback()});
   try {
-    toggle.title=toggle.getAttribute('aria-label');
     motion[current()]=1;
     hero.classList.add('with-plates');
     story.hidden=toggle.hidden=canvas.hidden=false;
