@@ -8,6 +8,8 @@
 - [Project source on GitHub](https://github.com/ufodia): Repositories for the public projects linked from this website.
 
 ## Public projects
+- [Formsemble](https://github.com/ufodia/formsemble): Guide a coding assistant through an interface redesign, then check the result with screenshots and a working interaction.
+- [Demandweft](https://github.com/ufodia/demandweft): Turn a buyer’s question into a practical way to evaluate a product, such as a sample workflow or a side-by-side comparison.
 - [Decision Recheck](https://github.com/ufodia/decision-recheck): Compare a product promise with its requirements and evidence, then inspect the decision from different perspectives.
 - [IntentWeft](https://github.com/ufodia/intentweft): A portable local skill for reviewing intent, evidence and verification in AI-assisted code changes, with a Python helper.
 - [Sheet Sentry](https://github.com/ufodia/sheet-sentry): Inspect changes to spreadsheet formulas and values after AI edits, with before-and-after context.
@@ -33,4 +35,4 @@
 
 
 ## Context
-The website labels conceptual artwork separately from real project screenshots. Hosted demos use examples; IntentWeft and Venturemorph are portable skills with setup links. Project panels explain limitations. This file is a concise navigation aid, not a guarantee of indexing or AI citation.
+The website labels conceptual artwork separately from real project screenshots. Hosted demos use examples; Formsemble, Demandweft, IntentWeft and Venturemorph are portable skills with setup links. Project panels explain limitations. This file is a concise navigation aid, not a guarantee of indexing or AI citation.

@@ -1,7 +1,7 @@
 """Build crawlable EN/TR pages and discovery files with Python's standard library.
 
 Run: python tools/build-site.py
-Edit src/page.html and assets/site-v10.js, not the generated index pages.
+Edit src/page.html and assets/site-v11.js, not the generated index pages.
 """
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -73,7 +73,8 @@ def render(node):
 source = Parser((ROOT / 'src/page.html').read_text(encoding='utf-8')).root
 source_nodes = list(nodes(source))
 panels = {node.attrs['data-panel']: node for node in source_nodes if 'data-panel' in node.attrs}
-for option in (node for node in source_nodes if 'data-select' in node.attrs):
+for position, option in enumerate((node for node in source_nodes if 'data-select' in node.attrs), 1):
+    option.attrs['data-spine'] = f'{position:02d}'
     panel = panels[option.attrs['data-select']]
     copy = next(node for node in nodes(panel) if node.attrs.get('class') == 'panel-copy')
     descriptions = [node for node in copy.children if isinstance(node, Node) and node.tag == 'p' and 'data-en' in node.attrs][:1]
@@ -81,11 +82,13 @@ for option in (node for node in source_nodes if 'data-select' in node.attrs):
     labels = [node for node in nodes(option) if 'data-en' in node.attrs] + descriptions + questions
     option.attrs['data-search'] = ' '.join([text(option)] + [node.attrs[lang] for node in labels for lang in ('data-en', 'data-tr')])
 
-# Copy may cite the collection's size as {projects} and {demos}; both are counted here so they cannot drift.
+# Derive the plate index and each count from the catalogue used to render both languages.
 hosted = [panel for panel in panels.values() if any(
     'demo-link' in node.attrs.get('class', '') and not node.attrs.get('href', '').startswith('https://github.com/')
     for node in nodes(panel))]
-counts = {'{projects}': str(len(panels)), '{demos}': str(len(hosted))}
+skills = [option for option in source_nodes if 'data-select' in option.attrs
+          and 'skill' in option.attrs['data-group'].split()]
+counts = {'{projects}': str(len(panels)), '{demos}': str(len(hosted)), '{skills}': str(len(skills))}
 
 
 def fill(value):
@@ -95,8 +98,8 @@ def fill(value):
 
 
 descriptions = {
-    'en': 'An independent software studio testing ideas in the open. Explore projects in AI review, privacy, documents and spreadsheets.',
-    'tr': 'Bağımsız bir yazılım atölyesi. Yapay zekâ inceleme, gizlilik, belge ve elektronik tablo projelerini deneyin, kaynak kodlarını inceleyin.'
+    'en': 'Explore open-source AI skills and browser demos from Selimoglu Idea Foundry. Compare spreadsheet edits, review AI output and try tools on sample data.',
+    'tr': 'Selimoglu Idea Foundry’nin açık kaynaklı yapay zekâ becerilerini ve demolarını keşfedin. Tablolardaki değişiklikleri karşılaştırın, yapay zekâ çıktılarını inceleyin.'
 }
 titles = {'en': 'Selimoglu Idea Foundry | Open Software Experiments', 'tr': 'Selimoglu Idea Foundry | Açık Yazılım Deneyleri'}
 project_records = []
@@ -175,13 +178,14 @@ for language in ('en', 'tr'):
     destination = ROOT / ('tr/index.html' if language == 'tr' else 'index.html')
     destination.parent.mkdir(exist_ok=True)
     destination.write_text('<!doctype html>\n' + render(document).strip() + '\n', encoding='utf-8')
-    assert '{projects}' not in destination.read_text(encoding='utf-8') and '{demos}' not in destination.read_text(encoding='utf-8')
+    output = destination.read_text(encoding='utf-8')
+    assert not any(token in output for token in counts)
     print(destination.relative_to(ROOT), destination.stat().st_size, 'bytes', counts)
 
 (ROOT / 'sitemap.xml').write_text('''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://selimoglu.org/</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://selimoglu.org/tr/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://selimoglu.org/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://selimoglu.org/tr/</loc><lastmod>2026-12-12</lastmod></url>
 </urlset>
 ''', encoding='utf-8')
 (ROOT / 'robots.txt').write_text('User-agent: *\nDisallow: /nope/\n\nSitemap: https://selimoglu.org/sitemap.xml\n', encoding='utf-8', newline='\n')
@@ -204,5 +208,5 @@ for node in featured:
     link = next(item for item in descendants if item.tag == 'a')
     description = next(item.attrs['data-en'] for item in descendants if item.tag == 'p')
     overview += f"- [{node.attrs['data-featured-repo']}]({link.attrs['href']}): {description}\n"
-overview += '\n\n## Context\nThe website labels conceptual artwork separately from real project screenshots. Hosted demos use examples; IntentWeft and Venturemorph are portable skills with setup links. Project panels explain limitations. This file is a concise navigation aid, not a guarantee of indexing or AI citation.\n'
+overview += '\n\n## Context\nThe website labels conceptual artwork separately from real project screenshots. Hosted demos use examples; Formsemble, Demandweft, IntentWeft and Venturemorph are portable skills with setup links. Project panels explain limitations. This file is a concise navigation aid, not a guarantee of indexing or AI citation.\n'
 (ROOT / 'llms.txt').write_text(overview, encoding='utf-8')
