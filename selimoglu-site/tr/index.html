@@ -200,8 +200,6 @@ html:not(.is-enhanced){scroll-padding-top:124px}
 .project-panels{min-width:0}
 .project-panel{position:relative;background:radial-gradient(ellipse at 85% 0,#1d3042 0%,transparent 52%),var(--ink);color:var(--paper);border-radius:20px;overflow:hidden;margin-bottom:24px;scroll-margin-top:12px}
 .panel-meta{padding:38px 36px 0}
-.motion.is-enhanced .project-panel:not([hidden]) .panel-meta{animation:sheet-settle .38s var(--ease)}
-@keyframes sheet-settle{from{opacity:.78;translate:0 4px}}
 .panel-kind{display:inline-flex;align-items:center;gap:10px;font:600 13.5px/1.3 var(--sans);color:var(--titanium)}
 .panel-kind::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--seed)}
 .panel-question{font:400 clamp(17px,1.65vw,23px)/1.4 var(--sans);color:#c4d3df;margin:11px 0 0;max-width:48ch;text-wrap:pretty}
@@ -347,19 +345,6 @@ p,li{text-wrap:pretty}
 .project-option[aria-selected="true"]:focus-visible{outline-color:var(--seed)}
 .project-search input:focus-visible{outline-color:var(--ink)}
 
-.will-shape{transition:transform .7s var(--ease)}
-.motion .will-shape:not(.is-shaped){transform:translateY(16px)}
-.will-rise{transition:transform .65s var(--ease);transition-delay:calc(var(--i,0)*90ms)}
-.motion .will-rise:not(.is-shaped){transform:translateY(18px)}
-/* The wipe sits on the image, not the observed figure: a fully clipped element never reports as intersecting. */
-.will-wipe{transition:background-color .6s ease}
-.will-wipe img{clip-path:inset(0 0 0 0);transition:clip-path 1.7s var(--ease)}
-.will-wipe figcaption{transition:opacity .8s ease 1.1s}
-.motion .will-wipe:not(.is-shaped){background-color:transparent}
-.motion .will-wipe:not(.is-shaped) img{clip-path:inset(0 100% 0 0)}
-.motion .will-wipe:not(.is-shaped) figcaption{opacity:0}
-@media print{.will-shape,.will-rise,.will-wipe img,.will-wipe figcaption{opacity:1!important;filter:none!important;transform:none!important;clip-path:none!important}}
-
 @media(min-width:901px) and (max-width:1180px){.wrap{width:calc(100% - 64px)}.header-inner{gap:22px}.main-nav{gap:20px}.workbench{gap:24px;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}.panel-meta{padding:28px 28px 0}.project-preview,.cli-example{margin-inline:28px}.panel-copy{padding:26px 28px 32px}.section-heading,.community-head,.approach-head{gap:36px}.principles{gap:28px}.community-art figcaption{right:32px}}
 
 @media(max-width:900px){
@@ -475,8 +460,6 @@ body{font-size:17px}
 .cli-example .excerpt-note{margin-top:14px}
 .demo-link,.contact-link{padding:14px 22px}
 .project-actions{margin-top:20px}
-.motion.is-enhanced .project-panel .panel-copy,.motion.is-enhanced .project-panel .panel-question{animation:sheet-settle .35s var(--ease)}
-.motion.is-enhanced .project-panel .project-preview,.motion.is-enhanced .project-panel .cli-example{animation:sheet-settle .5s var(--ease)}
 .project-panel h3:focus{outline:none}
 .project-panel h3:focus-visible{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--seed)}
 .github-feature-card .github-upstream{display:inline-flex;align-items:center;min-height:44px}
@@ -563,8 +546,6 @@ body{font-size:17px}
 }
 @media(prefers-reduced-motion:no-preference){
   .plate-switch{transition:color .25s,background-color .25s}
-  .plate-story.plate-change .plate-question,.plate-story.plate-change .plate-intro{animation:plate-swap .45s var(--ease)}
-  @keyframes plate-swap{from{transform:translateY(9px)}to{transform:translateY(0)}}
 }
 @media print{.with-plates .plate-story,.plate-switch{display:none!important}.with-plates .hero-inner{display:block}}
 .with-plates .folio-stage::before{
@@ -629,9 +610,9 @@ body{font-size:17px}
 .case-link [aria-hidden]{font-size:20px}
 @media(prefers-reduced-motion:no-preference){
   .plate-register span{transition:height .25s var(--ease),background .25s var(--ease)}
-  .motion.is-enhanced .skill-steps li:not(:last-child)::after{animation:wire .38s var(--ease) both}
-  .motion.is-enhanced .skill-steps li:nth-child(2)::after{animation-delay:.12s}
-  .motion.is-enhanced .skill-steps li:nth-child(3)::after{animation-delay:.24s}
+  .motion.is-enhanced .in-frame .skill-steps li:not(:last-child)::after{animation:wire .38s var(--ease) both}
+  .motion.is-enhanced .in-frame .skill-steps li:nth-child(2)::after{animation-delay:.12s}
+  .motion.is-enhanced .in-frame .skill-steps li:nth-child(3)::after{animation-delay:.24s}
   @keyframes wire{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
 @media(max-width:1160px){.project-panel[data-spine]::before{right:28px;top:28px}.plate-register{display:none}}
@@ -650,9 +631,127 @@ body{font-size:17px}
 }
 @media(forced-colors:active){.skill-steps li::before,.plate-register span{border:1px solid CanvasText}}
 
+/* Engraved registration marks follow the four sections of the portfolio. */
+.header-inner{position:relative}
+.header-inner::after{
+  content:"";position:absolute;bottom:-1px;left:0;width:100%;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,#58694b 0%,#58694b 94%,#8ba932 94%);
+  transform-origin:left;transform:scaleX(var(--read,0))
+}
+.main-nav a{position:relative}
+.main-nav a[aria-current]:is(:hover,:focus-visible){text-decoration:none}
+.main-nav a::before{
+  content:"";display:block;position:absolute;inset:auto 0 5px;height:2px;
+  transform:scaleX(0);transform-origin:left;background:var(--ink)
+}
+.main-nav a[aria-current]::before{transform:scaleX(1)}
+.hero{background:radial-gradient(ellipse 42% 32% at 72% 28%,#e2e3d9,transparent)}
+html.is-enhanced{scroll-padding-top:var(--header)}
+.is-enhanced :is(.plate-story,.project-picker,.project-panel){scroll-margin-top:16px}
+.with-plates .folio-stage::after{
+  content:"";pointer-events:none;position:absolute;inset:8% 3% 1%;z-index:-1;
+  background:radial-gradient(#54666245 .78px,transparent .95px) center/18px 18px;
+  mask-image:radial-gradient(ellipse,#000 20%,transparent 74%);
+  opacity:calc(.73 - var(--unfold,0) * .35)
+}
+.sheet-heading{position:relative;padding-top:clamp(24px,2.5vw,40px)}
+.sheet-heading::before{
+  content:"";position:absolute;left:0;top:0;width:76px;height:13px;transform-origin:left;
+  background:linear-gradient(135deg,var(--seed) 50%,#a2bf39 50%) no-repeat left top/13px 13px,
+    repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 6px) no-repeat 25px 2px/49px 9px
+}
+.contact .sheet-heading::before{filter:brightness(.15)}
+.community-art::after{background:linear-gradient(180deg,#060d184d,transparent 35%,#060d18 100%)}
+.community-art figcaption{color:#f5f6ea;text-shadow:0 1px 5px #060d18}
+.process-image{background:#cec5b7}
+.process-image img,.preview-link img{display:block}
+.process-image figcaption{border-radius:5px;background:#101c2ce0}
+.work-start-link{position:relative}
+.work-start-link::after{content:"";position:absolute;bottom:-10px;left:0;right:0;height:2px;background:#72804a;transform-origin:left;transform:scaleX(0)}
+.work-start-link:is(:hover,:focus-visible)::after{transform:scaleX(1)}
+.project-panel{background:linear-gradient(118deg,#1e313b,#13212a 46%)}
+.panel-kind::before{width:10px;height:10px;border-radius:0;background:linear-gradient(135deg,var(--seed) 50%,#a2bf39 50%)}
+.project-panel::after{
+  content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--seed);
+  transform:scaleX(var(--index,0));transform-origin:left
+}
+@media(max-width:900px){
+  .hero{background:radial-gradient(ellipse 58% 20% at 50% 50%,#e2e3d9,transparent)}
+  .with-plates .folio-stage::after{inset:48px 0 0}
+  .with-plates .plate-story{padding-top:28px}
+}
+@media(min-width:721px) and (max-width:975px){
+  .header-inner{grid-template-columns:auto 1fr auto;gap:18px}.main-nav{justify-content:center;gap:18px}
+}
+@media(max-width:720px){
+  .main-nav{gap:6px}
+  .main-nav a{font-size:14px}
+  .nav-toggle:not([hidden])+.main-nav a{padding-inline:var(--gutter,5%);justify-content:flex-start;font-size:18px}
+  .main-nav a[aria-current]::before{inset:auto auto auto 2%;width:4px;height:24px;background:#72902e}
+  .nav-toggle i{position:relative;border:0;height:10px}
+  .nav-toggle[aria-expanded=true] i{height:10px}
+  .nav-toggle i::before,.nav-toggle i::after{content:"";position:absolute;inset:0 0 auto;height:1.5px;background:currentColor}
+  .nav-toggle i::after{top:auto;bottom:0}
+  .nav-toggle[aria-expanded=true] i::before{transform:translateY(4.25px) rotate(45deg)}
+  .nav-toggle[aria-expanded=true] i::after{transform:translateY(-4.25px) rotate(-45deg)}
+  .work-start-link{padding-block:5px}
+  .work-start-list li+li{padding-top:10px;border-top:1px solid var(--line)}
+  .work-start-list{gap:5px}
+  .work-start-link::after{bottom:-6px}
+  .work-start-copy>span{font-size:14.5px}
+  .contact h2,.approach-head h2,.section-heading h2,.community-head h2{line-height:1.04}
+}
+@media(prefers-reduced-motion:no-preference){
+  html.motion{--arrival:cubic-bezier(.16,.65,.23,1)}
+  @keyframes foundry-line{from{transform:scaleX(0)}}
+  @keyframes foundry-entry{from{opacity:.36;translate:0 28px}to{opacity:1;translate:0}}
+  @keyframes foundry-stamp{from{opacity:.45;translate:0 13px;scale:.98}to{opacity:1;translate:0;scale:1}}
+  @keyframes foundry-sheet{from{opacity:.38;translate:var(--direction,1em) 12px}to{opacity:1;translate:0}}
+  @keyframes foundry-image{from{transform:scale(1.065);opacity:.62}}
+  @keyframes foundry-photo{from{opacity:.56;translate:0 16px;scale:.97}}
+  @keyframes foundry-route-in{from{opacity:.25;transform:translateY(24px)}}
+  @keyframes foundry-route-out{to{opacity:0;transform:translateY(-14px)}}
+  @keyframes foundry-menu{from{opacity:.52;clip-path:inset(0 0 68%)}to{opacity:1;clip-path:inset(0)}}
+  @keyframes foundry-scrim{from{opacity:0}}
+  ::view-transition-old(root){animation:foundry-route-out .31s ease-out both}
+  ::view-transition-new(root){animation:foundry-route-in .56s var(--arrival) both}
+  ::view-transition-group(site-header){animation-duration:.4s}
+  .work-start-link::after,.main-nav a::before,.nav-toggle i::before,.nav-toggle i::after{transition:transform .42s var(--ease)}
+  .hero-copy>:is(.hero-kicker,h1,.hero-lead,.hero-actions){animation:foundry-entry .76s var(--arrival) backwards}
+  .hero-copy h1{animation-delay:.04s}.hero-copy .hero-lead{animation-delay:.12s}.hero-copy .hero-actions{animation-delay:.18s}
+  .motion .in-frame :is(.sheet-heading,.plate-question),.motion .work-start-list li.in-frame .work-start-link,
+  .motion .in-frame:is(.panel-meta,.cli-example,.project-preview) {animation:foundry-entry .68s var(--arrival) backwards}
+  .motion .in-frame .sheet-heading::before,.motion .project-panel:has(.panel-meta.in-frame)::after{animation:foundry-line .74s var(--arrival)}
+  .motion .in-frame :is(.work-intro,.contact-copy,.plate-intro,.panel-question),.motion :is(.approach-head,.community-head).in-frame p{
+    animation:foundry-entry .67s .09s var(--arrival) backwards
+  }
+  .motion :is(.github-feature-card,.principles li).in-frame{animation:foundry-entry .7s var(--arrival) backwards}
+  .motion .in-frame .plate-links,.motion .in-frame .project-actions{animation:foundry-entry .65s .13s var(--arrival) backwards}
+  .motion .process-image.in-frame img{animation:foundry-image 1.1s var(--arrival)}
+  .motion .process-image.in-frame figcaption{animation:foundry-stamp .55s .15s var(--arrival) backwards}
+  .motion .project-empty:not([hidden]){animation:foundry-stamp .48s var(--arrival)}
+  .motion .preview-dialog[open]{animation:foundry-photo .44s var(--arrival) backwards}
+  .motion .preview-dialog[open]::backdrop{animation:foundry-scrim .31s ease-out}
+  .motion .folio.change-a :is(.folio-caption,.folio-number){animation:foundry-sheet .5s var(--arrival)}
+  .motion .folio.change-b :is(.folio-caption,.folio-number){animation:foundry-stamp .5s var(--arrival)}
+  .motion .plate-switch svg{transition:transform .54s var(--arrival)}
+  .motion .plate-switch[aria-pressed=true] svg{transform:rotate(90deg)}
+  @media(min-width:901px){
+    .motion :is(.principles li,.github-feature-card):nth-child(2).in-frame,
+    .motion .work-start-list li:nth-child(2).in-frame .work-start-link{animation-delay:.08s}
+    .motion :is(.principles li,.github-feature-card):nth-child(3).in-frame,
+    .motion .work-start-list li:nth-child(3).in-frame .work-start-link{animation-delay:.15s}
+  }
+  @media(max-width:720px){
+    .nav-toggle[aria-expanded=true]+.main-nav{animation:foundry-menu .43s var(--arrival)}
+    .nav-toggle[aria-expanded=true]+.main-nav a{animation:foundry-sheet .45s var(--arrival)}
+    .skill-steps li:not(:last-child)::after{transform-origin:top;animation-name:foundry-wire-vertical!important}
+    @keyframes foundry-wire-vertical{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  }
+}
 </style><link rel="canonical" href="https://selimoglu.org/tr/"><link rel="alternate" hreflang="en" href="https://selimoglu.org/"><link rel="alternate" hreflang="tr" href="https://selimoglu.org/tr/"><link rel="alternate" hreflang="x-default" href="https://selimoglu.org/"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://selimoglu.org/#atelier","name":"Selimoglu Idea Foundry","alternateName":"Selimoglu","url":"https://selimoglu.org/","description":"Selimoglu Idea Foundry’de 11 tarayıcı demosunu ve 4 açık kaynaklı yapay zekâ becerisini keşfedin. Formülleri karşılaştırın, PDF’lerde okuma sırasını düzeltin.","logo":{"@type":"ImageObject","url":"https://selimoglu.org/assets/foundry-mark-v3-512.png","width":512,"height":512}},{"@type":"WebSite","@id":"https://selimoglu.org/#website","url":"https://selimoglu.org/","name":"Selimoglu Idea Foundry","alternateName":"Selimoglu","inLanguage":["en","tr"],"publisher":{"@id":"https://selimoglu.org/#atelier"}},{"@type":"CollectionPage","@id":"https://selimoglu.org/tr/#page","url":"https://selimoglu.org/tr/","name":"Selimoglu Idea Foundry | Tarayıcı Demoları ve Yapay Zekâ Becerileri","description":"Selimoglu Idea Foundry’de 11 tarayıcı demosunu ve 4 açık kaynaklı yapay zekâ becerisini keşfedin. Formülleri karşılaştırın, PDF’lerde okuma sırasını düzeltin.","inLanguage":"tr","isPartOf":{"@id":"https://selimoglu.org/#website"},"about":{"@id":"https://selimoglu.org/#atelier"},"mainEntity":{"@type":"ItemList","numberOfItems":15,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"SoftwareSourceCode","name":"Formsemble","description":"Kodlama asistanıyla bir ekranı yeniden tasarlayın. Eski ve yeni görünümü karşılaştırın, ardından iki sürümde de aynı işlemi deneyin.","url":"https://selimoglu.org/tr/#project-formsemble","codeRepository":"https://github.com/ufodia/formsemble"}},{"@type":"ListItem","position":2,"item":{"@type":"SoftwareSourceCode","name":"Demandweft","description":"Müşterinin sorusundan yola çıkarak örnek bir görev ya da karşılaştırma hazırlayın. Ürünün işine yarayıp yaramadığına kendisi karar versin.","url":"https://selimoglu.org/tr/#project-demandweft","codeRepository":"https://github.com/ufodia/demandweft"}},{"@type":"ListItem","position":3,"item":{"@type":"SoftwareSourceCode","name":"Decision Recheck","description":"Ürünün vaatlerini müşterinin ihtiyaçlarıyla karşılaştırın. Paket ya da tanıtım metni değiştiğinde kararın nasıl etkilendiğine bakın.","url":"https://selimoglu.org/tr/#project-decision","codeRepository":"https://github.com/ufodia/decision-recheck","image":"https://selimoglu.org/assets/projects/decision-recheck.webp"}},{"@type":"ListItem","position":4,"item":{"@type":"SoftwareSourceCode","name":"IntentWeft","description":"Kod değişikliğini ilk taleple karşılaştırın. Her gereksinimi hangi bulgunun doğruladığını ve nelerin hâlâ sınanması gerektiğini belirleyin.","url":"https://selimoglu.org/tr/#project-intent","codeRepository":"https://github.com/ufodia/intentweft"}},{"@type":"ListItem","position":5,"item":{"@type":"SoftwareSourceCode","name":"Sheet Sentry","description":"Elektronik tablonun iki sürümünü karşılaştırın. Hangi hücrelerde formülün ya da değerin değiştiğine bakın.","url":"https://selimoglu.org/tr/#project-sheet","codeRepository":"https://github.com/ufodia/sheet-sentry","image":"https://selimoglu.org/assets/projects/sheet-sentry.webp"}},{"@type":"ListItem","position":6,"item":{"@type":"SoftwareSourceCode","name":"CutOnce","description":"Dikdörtgen parçaları düzensiz biçimli bir levha üzerine yerleştirin ve önerilen kesim planını inceleyin.","url":"https://selimoglu.org/tr/#project-cut","codeRepository":"https://github.com/ufodia/cutonce","image":"https://selimoglu.org/assets/projects/cutonce.webp"}},{"@type":"ListItem","position":7,"item":{"@type":"SoftwareSourceCode","name":"Agent Crash Lab","description":"Aynı hatayı simülasyonda iki kez deneyin. Hatayı gidermek için kullanılan iki farklı yöntemin sonucu nasıl etkilediğine bakın.","url":"https://selimoglu.org/tr/#project-agent","codeRepository":"https://github.com/ufodia/agent-crash-lab","image":"https://selimoglu.org/assets/projects/agent-crash-lab.webp"}},{"@type":"ListItem","position":8,"item":{"@type":"SoftwareSourceCode","name":"Handrail","description":"Tarayıcıda önceden kaydedilmiş adımları izleyin. Eklenti sıradaki adımı gösterir, her tıklamayı siz yaparsınız.","url":"https://selimoglu.org/tr/#project-handrail","codeRepository":"https://github.com/ufodia/handrail","image":"https://selimoglu.org/assets/projects/handrail.webp"}},{"@type":"ListItem","position":9,"item":{"@type":"SoftwareSourceCode","name":"Boss Rehearsal","description":"Kısa bir oyun kaydını ipuçlarıyla birlikte izleyip doğru anda karar verme alıştırması yapın.","url":"https://selimoglu.org/tr/#project-boss-rehearsal","codeRepository":"https://github.com/ufodia/boss-rehearsal","image":"https://selimoglu.org/assets/projects/boss-rehearsal.webp"}},{"@type":"ListItem","position":10,"item":{"@type":"SoftwareSourceCode","name":"Fact Fuse","description":"Yapay zekânın düzenlediği metni aslıyla karşılaştırın. Değişen sayı, tarih, bağlantı ve vaatleri gözden geçirin.","url":"https://selimoglu.org/tr/#project-fact-fuse","codeRepository":"https://github.com/ufodia/fact-fuse","image":"https://selimoglu.org/assets/projects/fact-fuse.webp"}},{"@type":"ListItem","position":11,"item":{"@type":"SoftwareSourceCode","name":"Invented Detail","description":"Sonradan eklenmiş olabilecek ayrıntıları bulmak için fotoğrafın aslını onarılmış hâliyle karşılaştırın.","url":"https://selimoglu.org/tr/#project-invented-detail","codeRepository":"https://github.com/ufodia/invented-detail","image":"https://selimoglu.org/assets/projects/invented-detail-swipe.webp"}},{"@type":"ListItem","position":12,"item":{"@type":"SoftwareSourceCode","name":"LocaleCrash","description":"İngilizce ve Türkçe metinleri iki ayrıştırıcıyla işleyin ve ürettikleri JSON çıktılarındaki farkları inceleyin.","url":"https://selimoglu.org/tr/#project-locale-crash","codeRepository":"https://github.com/ufodia/locale-crash","image":"https://selimoglu.org/assets/projects/locale-crash.webp"}},{"@type":"ListItem","position":13,"item":{"@type":"SoftwareSourceCode","name":"Paper Surgery","description":"Metni bir yapay zekâ aracına vermeden önce PDF’ten çıkarılan bölümleri okuma sırasına dizin ve hataları düzeltin.","url":"https://selimoglu.org/tr/#project-paper-surgery","codeRepository":"https://github.com/ufodia/paper-surgery","image":"https://selimoglu.org/assets/projects/paper-surgery.webp"}},{"@type":"ListItem","position":14,"item":{"@type":"SoftwareSourceCode","name":"Memory Mirror","description":"Dışa aktardığınız yapay zekâ sohbetini kendi cihazınızda açın. Hassas bilgilerin hangi konuşmalarda geçtiğini inceleyin.","url":"https://selimoglu.org/tr/#project-memory-mirror","codeRepository":"https://github.com/ufodia/memory-mirror","image":"https://selimoglu.org/assets/projects/memory-mirror.webp"}},{"@type":"ListItem","position":15,"item":{"@type":"SoftwareSourceCode","name":"Venturemorph","description":"Ürün, büyüme ve marka kararlarınızı bir yapay zekâ asistanıyla gözden geçirin. Sıradaki deneyi güncel bulgulara göre seçin.","url":"https://selimoglu.org/tr/#project-venturemorph","codeRepository":"https://github.com/ufodia/venturemorph"}}]}}]}</script></head><body>
 <a class="skip" href="#content">İçeriğe geç</a>
-<header class="site-header"><div class="wrap header-inner"><a class="identity" href="#home"><img class="brand-mark" src="/assets/foundry-mark-v3.svg" width="42" height="42" alt=""><span class="brand-name">Selimoglu <small>Idea Foundry</small></span></a><button class="nav-toggle" aria-controls="nav-links" aria-expanded="false" hidden type="button"><span>Menü</span><i aria-hidden="true"></i></button><nav id="nav-links" class="main-nav" aria-label="Ana menü"><a href="#work">Projeler</a><a href="#about">Yaklaşım</a><a href="#connect">İletişim</a></nav><div class="language" role="group" aria-label="Dil"><a href="/" data-lang="en" aria-label="EN - English" lang="en" hreflang="en">EN</a><a href="/tr/" data-lang="tr" aria-label="TR - Türkçe" lang="tr" hreflang="tr" aria-current="page">TR</a></div></div></header>
+<header class="site-header"><div class="wrap header-inner"><a class="identity" href="#home"><img class="brand-mark" src="/assets/foundry-mark-v3.svg" width="42" height="42" alt=""><span class="brand-name">Selimoglu <small>Idea Foundry</small></span></a><button class="nav-toggle" aria-controls="nav-links" aria-expanded="false" hidden type="button"><span>Menü</span><i aria-hidden="true"></i></button><nav id="nav-links" class="main-nav" aria-label="Ana menü"><a href="#work">Projeler</a><a href="#archive">Arşiv</a><a href="#about">Yaklaşım</a><a href="#connect">İletişim</a></nav><div class="language" role="group" aria-label="Dil"><a href="/" data-lang="en" aria-label="EN - English" lang="en" hreflang="en">EN</a><a href="/tr/" data-lang="tr" aria-label="TR - Türkçe" lang="tr" hreflang="tr" aria-current="page">TR</a></div></div></header>
 <main id="content" tabindex="-1">
 <section class="hero" id="home" aria-labelledby="hero-title">
 <div class="wrap hero-inner">
@@ -694,7 +793,7 @@ body{font-size:17px}
 <h2 class="plate-question"></h2>
 <p class="plate-intro"></p>
 <div class="plate-links">
-<a href="#project-formsemble" class="primary-link plate-jump" data-project-jump><span>Formsemble</span> <span aria-hidden="true">↘</span></a>
+<a href="#project-formsemble" class="primary-link plate-jump" data-project-jump><span>Projeyi incele</span> <span aria-hidden="true">↘</span></a>
 <a class="quiet-link plate-try" target="_blank" rel="noopener"><span></span><span aria-hidden="true">↗</span></a>
 </div>
 </div>
@@ -702,7 +801,7 @@ body{font-size:17px}
 </section>
 
 <section class="work" id="work" aria-labelledby="work-title"><div class="wrap"><div class="section-heading">
-<h2 id="work-title">Tüm projeler.</h2>
+<h2 class="sheet-heading" id="work-title">Tüm projeler.</h2>
 <p class="work-intro">Bir örnek seçin ya da tüm projelerde arama yapın. Her projede kaynak kodunu, deneme adımlarını ve aracın sınırlarını bulabilirsiniz.</p>
 </div>
 <nav class="work-start" aria-labelledby="work-start-title">
@@ -759,14 +858,14 @@ body{font-size:17px}
 <a data-neighbor="1"><span><span>Sonraki</span> <span aria-hidden="true">→</span></span><strong></strong></a>
 </nav>
 </div></div></div></section>
-<section class="community" aria-labelledby="github-featured-title">
+<section class="community" id="archive" aria-labelledby="github-featured-title">
 <figure class="community-art">
 <img src="/assets/foundry-constellation-v1.webp" srcset="/assets/foundry-constellation-v1-800.webp 800w, /assets/foundry-constellation-v1.webp 1672w" sizes="100vw" width="1672" height="941" loading="lazy" decoding="async" alt="Birbirine bağlanan fikirleri temsil eden koyu metal şeritler ve ışık noktaları">
 <figcaption>Yörüngedeki fikirler</figcaption>
 </figure>
 <div class="wrap">
 <div class="community-head">
-<h2 id="github-featured-title"><span>GitHub arşivi</span><span class="seed">.</span></h2>
+<h2 class="sheet-heading" id="github-featured-title"><span>GitHub arşivi</span><span class="seed">.</span></h2>
 <p>GitHub depolarımızdan bir seçki. Yıldız ve fork sayıları 16 Kasım 2026 tarihine aittir.</p>
 </div>
 <ul class="github-feature-grid"><li class="github-feature-card" data-featured-repo="BTC-PUZZLE"><div class="github-art" aria-hidden="true"><svg viewbox="0 0 480 220" preserveaspectratio="xMidYMid meet" focusable="false"><circle class="diagram-faint" cx="240" cy="110" r="92"></circle><circle class="diagram-outline orbit" cx="240" cy="110" r="67" stroke-dasharray="5 13"></circle><ellipse class="diagram-outline orbit-slow" cx="240" cy="110" rx="137" ry="50"></ellipse><circle class="diagram-accent spark" cx="338" cy="70" r="4"></circle><circle class="diagram-solid spark-delay" cx="123" cy="131" r="3"></circle><text class="diagram-glyph" x="240" y="131">₿</text></svg></div><div class="micro">38 yıldız · 7 fork</div><h3><a href="https://github.com/ufodia/BTC-PUZZLE" target="_blank" rel="noopener">BTC-PUZZLE <span aria-hidden="true">↗</span></a></h3><p>Bitcoin bulmacalarında işlemci gücüyle arama yapan bir araç.</p></li><li class="github-feature-card" data-featured-repo="bitcoin-public-key-to-private-key"><div class="github-art" aria-hidden="true"><svg viewbox="0 0 480 220" preserveaspectratio="xMidYMid meet" focusable="false"><path class="diagram-faint" d="M30 110H450M240 20V200"></path><g class="orbit-slow"><path class="diagram-outline" d="M240 30L320 110 240 190 160 110Z"></path><path class="diagram-faint" d="M240 52L297 110 240 168 183 110Z"></path></g><circle class="diagram-outline" cx="240" cy="110" r="30"></circle><circle class="diagram-accent spark" cx="240" cy="110" r="5"></circle><circle class="diagram-solid spark-delay" cx="161" cy="110" r="4"></circle></svg></div><div class="micro">11 yıldız · 8 fork</div><h3><a href="https://github.com/ufodia/bitcoin-public-key-to-private-key" target="_blank" rel="noopener">bitcoin-public-key-to-private-key <span aria-hidden="true">↗</span></a></h3><p>Eliptik eğri aritmetiği üzerine sınırlı bir rastgele arama deneyi. Genel amaçlı özel anahtar dönüşümü yapmaz.</p></li><li class="github-feature-card" data-featured-repo="Token-Buy-Tracker-TelegramBot"><div class="github-art" aria-hidden="true"><svg viewbox="0 0 480 220" preserveaspectratio="xMidYMid meet" focusable="false"><path class="diagram-faint" d="M45 54H435M45 110H435M45 166H435"></path><path class="diagram-outline" d="M58 154L118 127 161 137 208 88 250 99 297 65 343 75 419 37"></path><path class="diagram-faint" d="M58 174L118 147 161 157 208 108 250 119 297 85 343 95 419 57"></path><circle class="diagram-accent spark" cx="297" cy="65" r="5"></circle><circle class="diagram-solid spark-delay" cx="419" cy="37" r="5"></circle></svg></div><div class="micro">9 yıldız · 16 fork</div><h3><a href="https://github.com/ufodia/Token-Buy-Tracker-TelegramBot" target="_blank" rel="noopener">Token-Buy-Tracker-TelegramBot <span aria-hidden="true">↗</span></a></h3><p>Haricî servisler ve yapılandırılmış kimlik bilgileriyle token alımlarını izleyen bir Python Telegram botu.</p></li><li class="github-feature-card" data-featured-repo="Bitcoin-Keyhound"><div class="github-art" aria-hidden="true"><svg viewbox="0 0 480 220" preserveaspectratio="xMidYMid meet" focusable="false"><circle class="diagram-faint" cx="240" cy="110" r="92"></circle><circle class="diagram-outline orbit" cx="240" cy="110" r="64" stroke-dasharray="2 12"></circle><path class="diagram-outline" d="M240 24V70M240 150V196M154 110H200M280 110H326"></path><circle class="diagram-outline" cx="240" cy="110" r="26"></circle><circle class="diagram-accent spark" cx="240" cy="110" r="5"></circle></svg></div><div class="micro">8 yıldız · 3 fork</div><h3><a href="https://github.com/ufodia/Bitcoin-Keyhound" target="_blank" rel="noopener">Bitcoin-Keyhound <span aria-hidden="true">↗</span></a></h3><p>ECDSA imzaları ve nonce analizi için keşif amaçlı bir Python araç takımı.</p></li><li class="github-feature-card" data-featured-repo="Bitcoin-Puzzle-Address-Generator"><div class="github-art" aria-hidden="true"><svg viewbox="0 0 480 220" preserveaspectratio="xMidYMid meet" focusable="false"><g class="diagram-faint"><path d="M120 35H360V185H120Z M120 85H360 M120 135H360 M200 35V185 M280 35V185"></path></g><rect class="diagram-outline" x="200" y="85" width="80" height="50"></rect><circle class="diagram-accent spark" cx="240" cy="110" r="5"></circle><circle class="diagram-solid spark-delay" cx="320" cy="60" r="4"></circle><circle class="diagram-solid" cx="160" cy="160" r="3"></circle></svg></div><div class="micro">5 yıldız · 1 fork</div><h3><a href="https://github.com/ufodia/Bitcoin-Puzzle-Address-Generator" target="_blank" rel="noopener">Bitcoin-Puzzle-Address-Generator <span aria-hidden="true">↗</span></a></h3><p>Deneme amaçlı Bitcoin adres bulmacaları üretir. Güvenli cüzdan oluşturmak için uygun değildir.</p></li><li class="github-feature-card" data-featured-repo="auto-py-to-exe"><div class="github-art" aria-hidden="true"><svg viewbox="0 0 480 220" preserveaspectratio="xMidYMid meet" focusable="false"><rect class="diagram-outline" x="88" y="36" width="304" height="148" rx="8"></rect><path class="diagram-faint" d="M88 68H392"></path><circle class="diagram-solid" cx="111" cy="52" r="3"></circle><circle class="diagram-solid" cx="125" cy="52" r="3"></circle><circle class="diagram-solid" cx="139" cy="52" r="3"></circle><path class="diagram-outline" d="M146 99L167 116 146 133M190 134H252"></path><path class="diagram-outline" d="M286 101H332V139H286Z"></path><path class="diagram-faint" d="M297 113H321M297 125H316"></path><circle class="diagram-accent spark" cx="355" cy="148" r="4"></circle></svg></div><div class="micro">4 yıldız · 1 fork</div><h3><a href="https://github.com/ufodia/auto-py-to-exe" target="_blank" rel="noopener">auto-py-to-exe <span aria-hidden="true">↗</span></a></h3><p>Python betiklerini paketleyen PyInstaller tabanlı bir arayüz. Kaynak proje brentvollebregt/auto-py-to-exe.</p><a class="github-upstream" href="https://github.com/brentvollebregt/auto-py-to-exe" target="_blank" rel="noopener"><span>Özgün kaynak proje</span> <span aria-hidden="true">↗</span></a></li><li class="github-feature-card" data-featured-repo="Bitcoin-Private-Key-Predictor"><div class="github-art" aria-hidden="true"><svg viewbox="0 0 480 220" preserveaspectratio="xMidYMid meet" focusable="false"><path class="diagram-faint" d="M138 60L238 110 138 160 M138 60L238 50 138 160 M238 50L340 80 238 110 340 145 238 165 340 80 M238 165L340 145"></path><g class="diagram-outline"><circle cx="138" cy="60" r="7"></circle><circle cx="138" cy="160" r="7"></circle><circle cx="238" cy="50" r="7"></circle><circle cx="238" cy="110" r="10"></circle><circle cx="238" cy="165" r="7"></circle><circle cx="340" cy="80" r="7"></circle><circle cx="340" cy="145" r="7"></circle></g><circle class="diagram-accent spark" cx="238" cy="110" r="4"></circle><circle class="diagram-solid spark-delay" cx="340" cy="80" r="3"></circle></svg></div><div class="micro">2 yıldız · 2 fork</div><h3><a href="https://github.com/ufodia/Bitcoin-Private-Key-Predictor" target="_blank" rel="noopener">Bitcoin-Private-Key-Predictor <span aria-hidden="true">↗</span></a></h3><p>Erken dönem bir TensorFlow deneyi. Gerçek özel anahtarların tahmin edilebildiğini veya kurtarılabildiğini göstermez.</p></li></ul>
@@ -779,7 +878,7 @@ body{font-size:17px}
 <section class="approach" id="about" aria-labelledby="about-title">
 <div class="wrap">
 <div class="approach-head">
-<h2 id="about-title">Bir sorudan çalışan bir araca.</h2>
+<h2 class="sheet-heading" id="about-title">Bir sorudan çalışan bir araca.</h2>
 <p>Selimoglu Idea Foundry bağımsız bir yazılım ve Ar-Ge atölyesidir. Çalışma biçimimizi Sheet Sentry’den bir örnekle anlatalım.</p>
 </div>
 <figure class="process-image">
@@ -796,7 +895,7 @@ body{font-size:17px}
 </section>
 <section class="contact" id="connect" aria-labelledby="contact-title">
 <div class="wrap contact-layout">
-<h2 id="contact-title">Sırada neyi deneyelim?</h2>
+<h2 class="sheet-heading" id="contact-title">Sırada neyi deneyelim?</h2>
 <div class="contact-copy">
 <p>İşinizin hangi adımını tekrar tekrar kontrol ediyorsunuz? Neyi denediğinizi ve nerede takıldığınızı kısaca anlatın. Tek bir örnek yeter.</p>
 <div class="contact-actions">
@@ -813,4 +912,4 @@ body{font-size:17px}
 </div>
 <div class="footer-bottom"><span>© 2026 Selimoglu Idea Foundry</span><span>Türkiye merkezli bağımsız yazılım atölyesi</span></div>
 </div></footer>
-<dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-dialog-title"><div class="dialog-header"><h2 id="preview-dialog-title"></h2><form method="dialog"><button class="dialog-close" value="close"><span>Kapat</span></button></form></div><img class="dialog-image" id="preview-dialog-image" width="1440" height="900" alt=""><p class="dialog-caption"><span>Gerçek bir proje ekran görüntüsü. Canlı demo, bu görsel alındıktan sonra değişmiş olabilir.</span></p><div class="dialog-actions"><a id="preview-dialog-original" class="dialog-original" target="_blank" rel="noopener"><span>Orijinal görseli aç</span><span aria-hidden="true">↗</span></a></div></dialog><script src="/assets/plates-v2.js" defer></script><script src="/assets/site-v13.js" defer></script></body></html>
+<dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-dialog-title"><div class="dialog-header"><h2 id="preview-dialog-title"></h2><form method="dialog"><button class="dialog-close" value="close"><span>Kapat</span></button></form></div><img class="dialog-image" id="preview-dialog-image" width="1440" height="900" alt=""><p class="dialog-caption"><span>Gerçek bir proje ekran görüntüsü. Canlı demo, bu görsel alındıktan sonra değişmiş olabilir.</span></p><div class="dialog-actions"><a id="preview-dialog-original" class="dialog-original" target="_blank" rel="noopener"><span>Orijinal görseli aç</span><span aria-hidden="true">↗</span></a></div></dialog><script src="/assets/plates-v3.js" defer></script><script src="/assets/site-v14.js" defer></script></body></html>
