@@ -1,6 +1,6 @@
 # Selimoglu Idea Foundry
 
-> Selimoglu Idea Foundry is an independent software and R&D atelier exploring AI review, privacy, documents and practical tools.
+> Selimoglu Idea Foundry is an independent software and R&D studio in Türkiye. Explore browser demos and open-source AI skills for comparing spreadsheets, checking AI rewrites, repairing PDF reading order and reviewing software changes.
 
 ## Website
 - [English](https://selimoglu.org/): Project collection, real interface screenshots, public demos and source links.
@@ -8,30 +8,30 @@
 - [Project source on GitHub](https://github.com/ufodia): Repositories for the public projects linked from this website.
 
 ## Public projects
-- [Formsemble](https://github.com/ufodia/formsemble): Guide a coding assistant through an interface redesign, then check the result with screenshots and a working interaction.
-- [Demandweft](https://github.com/ufodia/demandweft): Turn a buyer’s question into a practical way to evaluate a product, such as a sample workflow or a side-by-side comparison.
-- [Decision Recheck](https://github.com/ufodia/decision-recheck): Compare a product promise with its requirements and evidence, then inspect the decision from different perspectives.
-- [IntentWeft](https://github.com/ufodia/intentweft): A portable local skill for reviewing intent, evidence and verification in AI-assisted code changes, with a Python helper.
-- [Sheet Sentry](https://github.com/ufodia/sheet-sentry): Inspect changes to spreadsheet formulas and values after AI edits, with before-and-after context.
-- [CutOnce](https://github.com/ufodia/cutonce): Plan rectangular pieces on irregular material and inspect a proposed cutting layout.
-- [Agent Crash Lab](https://github.com/ufodia/agent-crash-lab): Explore how a simulated workflow responds to a failure under different recovery policies.
-- [Handrail](https://github.com/ufodia/handrail): A browser extension that guides user actions through a recorded sequence, while the user stays in control.
-- [Boss Rehearsal](https://github.com/ufodia/boss-rehearsal): Turn gameplay clips into decision and timing drills.
-- [Fact Fuse](https://github.com/ufodia/fact-fuse): Review changed numbers, dates, links and promises in AI rewrites.
-- [Invented Detail](https://github.com/ufodia/invented-detail): Examine added detail and disagreements in photo restoration.
-- [LocaleCrash](https://github.com/ufodia/locale-crash): Explore English and Turkish regressions in structured-output parsing.
-- [Paper Surgery](https://github.com/ufodia/paper-surgery): Repair PDF reading order and extracted text before using them with AI.
-- [Memory Mirror](https://github.com/ufodia/memory-mirror): Review sensitive details in AI chat exports locally.
-- [Venturemorph](https://github.com/ufodia/venturemorph): A portable AI skill that revisits product, growth and brand decisions as evidence changes.
+- [Formsemble](https://github.com/ufodia/formsemble): Redesign a screen with a coding assistant. Compare the before and after views, then try the same task on each.
+- [Demandweft](https://github.com/ufodia/demandweft): Turn a buyer’s question into a sample task or a side-by-side comparison they can use to judge the fit.
+- [Decision Recheck](https://github.com/ufodia/decision-recheck): Check a product claim against the buyer’s requirements. See how the decision changes when the plan or its wording changes.
+- [IntentWeft](https://github.com/ufodia/intentweft): Review a code change against the original request. Trace each requirement to its evidence and flag what still needs testing.
+- [Sheet Sentry](https://github.com/ufodia/sheet-sentry): Compare two versions of a spreadsheet to see which formulas and values changed.
+- [CutOnce](https://github.com/ufodia/cutonce): Place rectangular pieces on an irregular sheet and review the proposed cutting layout.
+- [Agent Crash Lab](https://github.com/ufodia/agent-crash-lab): Run the same failure twice in a simulation. Compare how two recovery strategies affect the outcome.
+- [Handrail](https://github.com/ufodia/handrail): Follow a recorded guide in the browser. The extension shows the next step and leaves every click to you.
+- [Boss Rehearsal](https://github.com/ufodia/boss-rehearsal): Practise when to act in a game by replaying a short clip with timed cues.
+- [Fact Fuse](https://github.com/ufodia/fact-fuse): Compare an AI rewrite with the original. Check which numbers, dates, links and promises changed.
+- [Invented Detail](https://github.com/ufodia/invented-detail): Compare the original photograph with the restored version to spot details that may have been added.
+- [LocaleCrash](https://github.com/ufodia/locale-crash): Run English and Turkish inputs through two parsers and inspect differences in the JSON they produce.
+- [Paper Surgery](https://github.com/ufodia/paper-surgery): Put the text blocks in reading order and fix extraction errors before sending the text to an AI tool.
+- [Memory Mirror](https://github.com/ufodia/memory-mirror): Open an exported AI chat on your device and review sensitive details in context.
+- [Venturemorph](https://github.com/ufodia/venturemorph): Revisit product, growth and brand decisions with an AI assistant. Choose the next experiment using the evidence you have today.
 
 ## GitHub community favourites
-- [BTC-PUZZLE](https://github.com/ufodia/BTC-PUZZLE): A CPU-based search tool for Bitcoin puzzle keyspaces.
-- [bitcoin-public-key-to-private-key](https://github.com/ufodia/bitcoin-public-key-to-private-key): An elliptic-curve arithmetic experiment with limited random candidate search; not a general private-key converter.
+- [BTC-PUZZLE](https://github.com/ufodia/BTC-PUZZLE): A CPU search tool for Bitcoin puzzles.
+- [bitcoin-public-key-to-private-key](https://github.com/ufodia/bitcoin-public-key-to-private-key): An elliptic-curve arithmetic experiment with a limited random search. It cannot convert arbitrary private keys.
 - [Token-Buy-Tracker-TelegramBot](https://github.com/ufodia/Token-Buy-Tracker-TelegramBot): A Python Telegram bot for monitoring token buys using external services and configured credentials.
 - [Bitcoin-Keyhound](https://github.com/ufodia/Bitcoin-Keyhound): An exploratory Python toolkit for ECDSA signature and nonce analysis.
-- [Bitcoin-Puzzle-Address-Generator](https://github.com/ufodia/Bitcoin-Puzzle-Address-Generator): Generates toy Bitcoin address puzzles; not a secure wallet generator.
-- [auto-py-to-exe](https://github.com/ufodia/auto-py-to-exe): A fork of brentvollebregt/auto-py-to-exe: a PyInstaller-based GUI for packaging Python scripts.
-- [Bitcoin-Private-Key-Predictor](https://github.com/ufodia/Bitcoin-Private-Key-Predictor): A historical TensorFlow experiment; it does not demonstrate real private-key prediction or recovery.
+- [Bitcoin-Puzzle-Address-Generator](https://github.com/ufodia/Bitcoin-Puzzle-Address-Generator): Creates sample Bitcoin address puzzles. Unsuitable for creating secure wallets.
+- [auto-py-to-exe](https://github.com/ufodia/auto-py-to-exe): A PyInstaller interface for packaging Python scripts, forked from brentvollebregt/auto-py-to-exe.
+- [Bitcoin-Private-Key-Predictor](https://github.com/ufodia/Bitcoin-Private-Key-Predictor): An early TensorFlow experiment. It does not demonstrate the prediction or recovery of real private keys.
 
 
 ## Context

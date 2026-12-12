@@ -1,7 +1,7 @@
 """Build crawlable EN/TR pages and discovery files with Python's standard library.
 
 Run: python tools/build-site.py
-Edit src/page.html, assets/site-v12.js and assets/plates-v1.js. Regenerate both index pages.
+Edit src/page.html, assets/site-v13.js and assets/plates-v2.js. Regenerate both index pages.
 """
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -76,6 +76,7 @@ panels = {node.attrs['data-panel']: node for node in source_nodes if 'data-panel
 for position, option in enumerate((node for node in source_nodes if 'data-select' in node.attrs), 1):
     option.attrs['data-spine'] = f'{position:02d}'
     panel = panels[option.attrs['data-select']]
+    panel.attrs['data-spine'] = option.attrs['data-spine']
     copy = next(node for node in nodes(panel) if node.attrs.get('class') == 'panel-copy')
     descriptions = [node for node in copy.children if isinstance(node, Node) and node.tag == 'p' and 'data-en' in node.attrs][:1]
     questions = [node for node in nodes(panel) if node.attrs.get('class') == 'panel-question']
@@ -98,10 +99,11 @@ def fill(value):
 
 
 descriptions = {
-    'en': 'Explore open-source AI skills and browser demos from Selimoglu Idea Foundry. Compare spreadsheet edits, review AI output and try tools on sample data.',
-    'tr': 'Selimoglu Idea Foundry’nin açık kaynaklı yapay zekâ becerilerini ve demolarını keşfedin. Tablolardaki değişiklikleri karşılaştırın, yapay zekâ çıktılarını inceleyin.'
+    'en': 'Try {demos} browser demos and explore {skills} open-source AI skills. Compare formulas, check AI rewrites and repair PDF reading order at Selimoglu Idea Foundry.',
+    'tr': 'Selimoglu Idea Foundry’de {demos} tarayıcı demosunu ve {skills} açık kaynaklı yapay zekâ becerisini keşfedin. Formülleri karşılaştırın, PDF’lerde okuma sırasını düzeltin.'
 }
-titles = {'en': 'Selimoglu Idea Foundry | Open Software Experiments', 'tr': 'Selimoglu Idea Foundry | Açık Yazılım Deneyleri'}
+descriptions = {lang: fill(description) for lang, description in descriptions.items()}
+titles = {'en': 'Selimoglu Idea Foundry | Browser Demos & Open-Source AI Skills', 'tr': 'Selimoglu Idea Foundry | Tarayıcı Demoları ve Yapay Zekâ Becerileri'}
 project_records = []
 for language in ('en', 'tr'):
     document = deepcopy(source)
@@ -191,7 +193,7 @@ for language in ('en', 'tr'):
 (ROOT / 'robots.txt').write_text('User-agent: *\nDisallow: /nope/\n\nSitemap: https://selimoglu.org/sitemap.xml\n', encoding='utf-8', newline='\n')
 overview = '''# Selimoglu Idea Foundry
 
-> Selimoglu Idea Foundry is an independent software and R&D atelier exploring AI review, privacy, documents and practical tools.
+> Selimoglu Idea Foundry is an independent software and R&D studio in Türkiye. Explore browser demos and open-source AI skills for comparing spreadsheets, checking AI rewrites, repairing PDF reading order and reviewing software changes.
 
 ## Website
 - [English](https://selimoglu.org/): Project collection, real interface screenshots, public demos and source links.
