@@ -1,7 +1,7 @@
 """Build crawlable EN/TR pages and discovery files with Python's standard library.
 
 Run: python tools/build-site.py
-Edit src/page.html, src/site.js, src/orbit.js, src/opening.css and src/atelier.css. Regenerate both index pages.
+Edit src/page.html, src/site.js, src/light.js, src/opening.css and src/atelier.css. Regenerate both index pages.
 """
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -86,7 +86,7 @@ for position, option in enumerate((node for node in source_nodes if 'data-select
     for lang in ('en', 'tr'):
         option.attrs['data-search-' + lang] = ' '.join(node.attrs['data-' + lang] for node in labels)
 
-# Derive the plate index and each count from the catalogue used to render both languages.
+# Derive the project index and each count from the catalogue used to render both languages.
 hosted = [panel for panel in panels.values() if any(
     'demo-link' in node.attrs.get('class', '') and not node.attrs.get('href', '').startswith('https://github.com/')
     for node in nodes(panel))]
@@ -108,7 +108,7 @@ descriptions = {
 descriptions = {lang: fill(description) for lang, description in descriptions.items()}
 titles = {'en': 'Selimoglu Idea Foundry | Browser Demos & Open-Source AI Skills', 'tr': 'Selimoglu Idea Foundry | Tarayıcı Demoları ve Yapay Zekâ Becerileri'}
 # Both locales share one cacheable stylesheet and a deferred enhancement.
-for output, sources in [('atelier-v1.css', ['atelier.css', 'december-note.css']), ('studio-v1.js', ['orbit.js', 'site.js'])]:
+for output, sources in [('atelier-light-v1.css', ['atelier.css', 'december-note.css']), ('studio-light-v1.js', ['light.js', 'site.js', 'story.js'])]:
     bundle = '\n\n'.join((ROOT / 'src' / name).read_text('utf-8').strip() for name in sources)
     (ROOT / 'assets' / output).write_text(bundle + '\n', encoding='utf-8', newline='\n')
 project_records = []
@@ -151,9 +151,9 @@ for language in ('en', 'tr'):
             elif key == 'og:locale:alternate':
                 node.attrs['content'] = 'en_US' if language == 'tr' else 'tr_TR'
             elif key in ('og:image', 'og:image:secure_url', 'twitter:image'):
-                node.attrs['content'] = BASE + f'assets/orbit-{language}.jpg'
+                node.attrs['content'] = BASE + f'assets/light-{language}.jpg'
             elif key in ('og:image:alt', 'twitter:image:alt') and language == 'tr':
-                node.attrs['content'] = 'Selimoglu Idea Foundry. Fikirler şekil alır. Kobalt mavisi bir şerit üç boyutlu bir düğüme dönüşüyor.'
+                node.attrs['content'] = 'Selimoglu Idea Foundry. Her şey bir soruyla başlar. Altın renkli ışık parçacıkları bir sorunun izini sürüyor.'
 
     picker = next(node for node in all_nodes if node.attrs.get('id') == 'project-picker')
     for option in (node for node in all_nodes if 'data-select' in node.attrs):
@@ -183,7 +183,7 @@ for language in ('en', 'tr'):
     graph = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'Organization', '@id': BASE + '#atelier', 'name': 'Selimoglu Idea Foundry',
          'alternateName': 'Selimoglu', 'url': BASE, 'description': descriptions[language],
-         'logo': {'@type': 'ImageObject', 'url': BASE + 'assets/selimoglu-orbit.svg'}},
+         'logo': {'@type': 'ImageObject', 'url': BASE + 'assets/selimoglu-light.svg'}},
         {'@type': 'WebSite', '@id': BASE + '#website', 'url': BASE, 'name': 'Selimoglu Idea Foundry',
          'alternateName': 'Selimoglu', 'inLanguage': ['en', 'tr'], 'publisher': {'@id': BASE + '#atelier'}},
         {'@type': 'CollectionPage', '@id': page_url + '#page', 'url': page_url, 'name': titles[language],

@@ -45,8 +45,8 @@ for name in pages:
     if name in pages[:2]:
         # Prevent mixed releases from historical homepage overlays.
         story = '/tr/arsiv/7december/' if name.startswith('tr/') else '/archive/7december/'
-        if not {'#archive-note', story} <= document.links or not {'archive-note', 'plates', 'plate-choices'} <= document.ids:
-            raise SystemExit(f'{name}: missing archive links or project selector')
+        if not {'#archive-note', story} <= document.links or not {'archive-note', 'light', 'trace', 'test', 'share'} <= document.ids:
+            raise SystemExit(f'{name}: missing archive links or story chapters')
         if not {'formsemble', 'demandweft'} <= set(document.projects) or len(document.projects) < 15:
             raise SystemExit(f'{name}: incomplete project catalogue')
         if catalogue is not None and document.projects != catalogue:
@@ -59,7 +59,7 @@ for path in list(assets.paths):
         css = (ROOT / path).read_text(encoding='utf-8')
         assets.paths.update(url.lstrip('/') for url in re.findall(r'url\((/assets/[^)\s]+)\)', css))
 # Sharing images are referenced by absolute URL. The previous card stays published for links cached with it.
-assets.paths.update(('assets/escapement-v1.js', 'assets/fonts/fraunces-v1.woff2', 'assets/december-en.jpg', 'assets/december-tr.jpg', 'assets/orbit-tr.jpg', 'assets/orbit-en.jpg', 'assets/social-share-v2.jpg', 'assets/social-share-v1.png'))
+assets.paths.update(('assets/escapement-v1.js', 'assets/fonts/fraunces-v1.woff2', 'assets/december-en.jpg', 'assets/december-tr.jpg', 'assets/light-tr.jpg', 'assets/light-en.jpg', 'assets/orbit-tr.jpg', 'assets/orbit-en.jpg', 'assets/social-share-v2.jpg', 'assets/social-share-v1.png'))
 # The Open Font License asks that its text travel with the font files.
 assets.paths.update(path.relative_to(ROOT).as_posix() for path in (ROOT / 'assets/fonts').glob('OFL-*.txt'))
 verification = ['BingSiteAuth.xml'] if (ROOT / 'BingSiteAuth.xml').is_file() else []

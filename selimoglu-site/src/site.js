@@ -63,7 +63,6 @@
   function select(id, focus = false, sync = true) {
     if (!options.some(option => option.dataset.select === id && !option.hidden)) return;
     active = id;
-    window.dispatchEvent(new CustomEvent('catalogue',{detail:id}));
     const selected = document.getElementById('project-' + id);
     selected.style.setProperty('--index', Number(selected.dataset.spine) / panels.length);
     options.forEach(option => {
@@ -226,101 +225,6 @@
 })();
 
 
-/* The catalogue is usable independently of the sculpture. */
-(()=>{
-  const motion=matchMedia('(prefers-reduced-motion:reduce)');
-  const $=selector=>document.querySelector(selector);
-  const stage=$('.folio-stage'), grid=$('.plate-index'),toggle=$('.plate-switch');
-  const link=$('.folio-link'),external=$('.plate-try'),label=$('.folio-caption');
-  const items=Array.from(document.querySelectorAll('[data-select]'));
-  const n=items.length, tr=document.documentElement.lang==='tr';
-  const gridName=toggle.getAttribute('aria-label');
-  const path=toggle.querySelector('path'),squares=path.getAttribute('d');
-  const small=matchMedia('(max-width:560px)');
-  function nameGrid(){
-    const closed=grid.hidden;
-    const title=closed?gridName:tr?'Kapat':'Close';
-    const compact=closed&&small.matches;
-    toggle.querySelector('span').textContent=compact?(tr?'Dizin':'Grid'):title;
-    toggle.setAttribute('aria-label',compact?(tr?'Dizin, tüm projeler':'Grid, all projects'):title);
-    path.setAttribute('d',closed?squares:'M5 12h14M12 5v14');
-  }
-  small.addEventListener('change',nameGrid);
-  nameGrid();
-  const num=i=>String(i+1).padStart(2,'0');
-  let active=Math.max(0,items.findIndex(item=>item.hash===location.hash)),draw;
-  const btns=items.map((item,i)=>{
-    const key=document.createElement('button'),no=document.createElement('span');
-    no.textContent=num(i);
-    key.type='button';key.append(no,item.querySelector('strong').textContent);
-    const kind=document.createElement('small');
-    kind.textContent=item.querySelector('.option-copy>span').textContent;
-    key.append(kind);
-    key.style.setProperty('--n',i);grid.append(key);
-    key.addEventListener('click',()=>{choose(i);open(false,true)});
-    key.addEventListener('keydown',e=>{
-      const k={ArrowRight:i+1,ArrowLeft:i-1,ArrowUp:i-3,ArrowDown:i+3,Home:0,End:n-1}[e.key];
-      if(k===undefined)return;
-      e.preventDefault();btns[(k+n)%n].focus({preventScroll:true});
-    });
-    return key;
-  });
-  function choose(index){
-    const next=(index+n)%n,item=items[next];
-    if(active!==next&&!motion.matches && label.animate){
-      label.getAnimations().forEach(a=>a.cancel());
-      label.animate([{transform:'translate3d(0,9px,0)',opacity:.15},{transform:'none',opacity:1}],{duration:450,easing:'cubic-bezier(.17,.84,.15,1)'});
-    }
-    active=next;
-    link.href=item.hash;link.firstElementChild.textContent=item.querySelector('strong').textContent;
-    $('.folio-number').textContent=num(active);
-    $('.folio-kind').textContent=item.querySelector('.option-copy>span').textContent;
-    const demo=$(item.hash+' .demo-link');
-    external.href=demo.href;external.hidden=false;
-    external.querySelector('.try-label').textContent=demo.firstElementChild.textContent;
-    const description=demo.firstElementChild.textContent+' · '+link.firstElementChild.textContent;
-    external.title=description;external.setAttribute('aria-label',description);
-    btns.forEach((b,i)=>{b.tabIndex=i===active?0:-1;b.setAttribute('aria-pressed',String(i===active))});
-    draw?.(active);
-  }
-  function open(state,restore){
-    stage.classList.toggle('has-index',state);
-    toggle.setAttribute('aria-expanded',String(state));grid.hidden=!state;nameGrid();
-    if(restore)toggle.focus({preventScroll:true});
-  }
-  toggle.hidden=false;$('.folio-actions').hidden=false;
-  toggle.addEventListener('click',()=>open(grid.hidden));
-  stage.addEventListener('keydown',e=>{if(e.key==='Escape'&&!grid.hidden)open(false,true)});
-  window.addEventListener('catalogue',e=>choose(items.findIndex(item=>item.dataset.select===e.detail)));
-  function step(i){open(false);choose(active+i)}
-  document.querySelectorAll('[data-step]').forEach(b=>{
-    b.addEventListener('click',()=>step(Number(b.dataset.step)));
-    b.addEventListener('keydown',e=>{
-      const delta={ArrowLeft:-1,ArrowRight:1,Home:-active,End:n-active-1}[e.key];
-      if(delta!==undefined){e.preventDefault();step(delta)}
-    });
-  });
-  choose(active);
-  const boot=()=>{
-    try{
-      draw=foundryScene($('#plates'),$('.still-life'),motion,step);
-      draw(active);
-    }catch{
-      $('.still-life').classList.add('backup');$('.drag').hidden=true;
-    }
-  };
-  // Let the browser paint the title and usable controls before shader compilation.
-  const afterPaint=()=>requestAnimationFrame(()=>setTimeout(boot,0));
-  if(window.PerformanceObserver?.supportedEntryTypes?.includes('paint')){
-    const fallback=setTimeout(()=>{ready.disconnect();afterPaint()},2200);
-    const ready=new PerformanceObserver(entries=>{
-      if(!entries.getEntriesByName('first-contentful-paint').length)return;
-      clearTimeout(fallback);ready.disconnect();afterPaint();
-    });
-    ready.observe({type:'paint',buffered:true});
-  }else requestAnimationFrame(afterPaint);
-})();
-
 /* In ordinary scrolling the next illustration is prepared just ahead
    of view. Fragment jumps and script-free navigation retain the same URLs. */
 (()=>{
@@ -365,13 +269,13 @@
       const a=entry[0];
       if(current===entry)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
     }
-    if(!media.matches){
+    if(!media.matches&&photo){
       const r=photo.getBoundingClientRect();
       if(r.bottom>=0&&r.top<=innerHeight)photo.style.setProperty('--turn',Math.max(-1,Math.min(1,(r.top+r.height/2-innerHeight/2)/innerHeight)).toFixed(3));
     }
   }
   const refresh=()=>{if(!queued){queued=true;requestAnimationFrame(move)}};
   window.addEventListener('resize',refresh);window.addEventListener('scroll',refresh,{passive:true});
-  media.addEventListener('change',()=>{root.classList.toggle('motion',!media.matches);root.classList.toggle('still',media.matches);refresh()});
+  media.addEventListener('change',refresh);
   refresh();
 })();
