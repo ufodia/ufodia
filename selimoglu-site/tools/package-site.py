@@ -26,17 +26,18 @@ parser = ArgumentParser(description=__doc__)
 parser.add_argument('--output', type=Path, required=True)
 args = parser.parse_args()
 assets = Assets()
-for name in ('index.html', 'tr/index.html'):
+pages = ['index.html', 'tr/index.html', 'archive/7december/index.html', 'tr/arsiv/7december/index.html']
+for name in pages:
     page = (ROOT / name).read_text(encoding='utf-8')
     assets.feed(page)
     # Fonts are referenced from the inline stylesheet rather than from an attribute.
     assets.paths.update(path.lstrip('/') for path in re.findall(r'url\((/assets/[^)\s]+)\)', page))
 # Sharing images are referenced by absolute URL. The previous card stays published for links cached with it.
-assets.paths.update(('assets/social-share-v2.jpg', 'assets/social-share-v1.png'))
+assets.paths.update(('assets/december-en.jpg', 'assets/december-tr.jpg', 'assets/social-share-v2.jpg', 'assets/social-share-v1.png'))
 # The Open Font License asks that its text travel with the font files.
 assets.paths.update(path.relative_to(ROOT).as_posix() for path in (ROOT / 'assets/fonts').glob('OFL-*.txt'))
 verification = ['BingSiteAuth.xml'] if (ROOT / 'BingSiteAuth.xml').is_file() else []
-files = sorted(assets.paths) + verification + ['robots.txt', 'llms.txt', 'sitemap.xml', 'tr/index.html', 'index.html']
+files = sorted(assets.paths) + verification + ['robots.txt', 'llms.txt', 'sitemap.xml'] + pages
 for name in files:
     target = (ROOT / name).resolve()
     if not target.is_relative_to(ROOT) or not target.is_file():

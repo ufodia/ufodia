@@ -10,6 +10,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 import json
 
+from december import archive_note, archive_links
+
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://selimoglu.org/'
 VOID = set('area base br col embed hr img input link meta param source track wbr'.split())
@@ -179,15 +181,18 @@ for language in ('en', 'tr'):
     head.children.append(Node('script', {'type': 'application/ld+json'}, [json.dumps(graph, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')]))
     destination = ROOT / ('tr/index.html' if language == 'tr' else 'index.html')
     destination.parent.mkdir(exist_ok=True)
-    destination.write_text('<!doctype html>\n' + render(document).strip() + '\n', encoding='utf-8')
+    html = '<!doctype html>\n' + render(document).strip() + '\n'
+    destination.write_text(archive_note(html, language), encoding='utf-8')
     output = destination.read_text(encoding='utf-8')
     assert not any(token in output for token in counts)
     print(destination.relative_to(ROOT), destination.stat().st_size, 'bytes', counts)
 
 (ROOT / 'sitemap.xml').write_text('''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://selimoglu.org/</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://selimoglu.org/tr/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://selimoglu.org/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://selimoglu.org/tr/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://selimoglu.org/archive/7december/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://selimoglu.org/tr/arsiv/7december/</loc><lastmod>2026-12-13</lastmod></url>
 </urlset>
 ''', encoding='utf-8')
 (ROOT / 'robots.txt').write_text('User-agent: *\nDisallow: /nope/\n\nSitemap: https://selimoglu.org/sitemap.xml\n', encoding='utf-8', newline='\n')
@@ -211,4 +216,4 @@ for node in featured:
     description = next(item.attrs['data-en'] for item in descendants if item.tag == 'p')
     overview += f"- [{node.attrs['data-featured-repo']}]({link.attrs['href']}): {description}\n"
 overview += '\n\n## Context\nThe website labels conceptual artwork separately from real project screenshots. Hosted demos use examples; Formsemble, Demandweft, IntentWeft and Venturemorph are portable skills with setup links. Project panels explain limitations. This file is a concise navigation aid, not a guarantee of indexing or AI citation.\n'
-(ROOT / 'llms.txt').write_text(overview, encoding='utf-8')
+(ROOT / 'llms.txt').write_text(archive_links(overview), encoding='utf-8')

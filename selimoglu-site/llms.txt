@@ -7,6 +7,10 @@
 - [Türkçe](https://selimoglu.org/tr/): Projeler, gerçek ekran görüntüleri, canlı demolar ve kaynak bağlantıları.
 - [Project source on GitHub](https://github.com/ufodia): Repositories for the public projects linked from this website.
 
+## Studio archive
+- [After the countdown](https://selimoglu.org/archive/7december/): Yusuf Selimoğlu’s account of the 2011–2012 social experiment and its letter puzzle.
+- [Bir geri sayımın ardından](https://selimoglu.org/tr/arsiv/7december/): 7december.org sosyal deneyi, harf bulmacası ve dönemin kayıtları.
+
 ## Public projects
 - [Formsemble](https://github.com/ufodia/formsemble): Redesign a screen with a coding assistant. Compare the before and after views, then try the same task on each.
 - [Demandweft](https://github.com/ufodia/demandweft): Turn a buyer’s question into a sample task or a side-by-side comparison they can use to judge the fit.

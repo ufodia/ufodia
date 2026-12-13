@@ -62,3 +62,9 @@ The build publishes accurate WebSite, Organization and project ItemList JSON-LD,
 See [the 2026-11-15 search visibility check](SEARCH-VISIBILITY-2026-11-15.md) for verified Bing setup, sitemap processing and actual ChatGPT, Bing Copilot Search and Perplexity observations. Keep brand discovery separate from retrieval after explicitly supplying the domain.
 
 Social preview metadata is in initial HTML with a versioned 1200x630 branded image (`social-share-v2.jpg`, rendered by `tools/render-brand.py`). Application-specific preview tests remain pending account sign-in at the user's request; do not report them as completed.
+
+## December archive
+
+Maintain the two articles in `archive/7december/index.html` and `tr/arsiv/7december/index.html`. The standard build incorporates the paired excerpts and stylesheet from `src/december-note*`. The calendar in `assets/december-plate.svg` is original artwork. To regenerate the two sharing images using Chrome and playwright-core, run `node tools/render-december-cards.cjs`. Both JPEGs are checked in.
+
+On 13 December 2026 production used the 13-project pages from `1bfabe9085cf4059af5ca882e25ad285070b17f7`. Check out the archive release revision with full history and run `python -B tools/package-december.py --output ../december.zip` to reproduce the ten public files for that layout. The full-site package includes additional home page changes. Compare production against a fresh backup before use. Do not deploy this historical package over later edits.
