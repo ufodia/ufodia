@@ -12,9 +12,18 @@ class Assets(HTMLParser):
     def __init__(self):
         super().__init__()
         self.paths = set()
+        self.projects = []
+        self.links = set()
+        self.ids = set()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if 'data-panel' in attrs:
+            self.projects.append(attrs['data-panel'])
+        if 'id' in attrs:
+            self.ids.add(attrs['id'])
+        if 'href' in attrs:
+            self.links.add(attrs['href'])
         values = [attrs.get('src', ''), attrs.get('href', '')]
         values += [item.strip().split()[0] for item in attrs.get('srcset', '').split(',') if item.strip()]
         for value in values:
@@ -27,9 +36,22 @@ parser.add_argument('--output', type=Path, required=True)
 args = parser.parse_args()
 assets = Assets()
 pages = ['index.html', 'tr/index.html', 'archive/7december/index.html', 'tr/arsiv/7december/index.html']
+catalogue = None
 for name in pages:
     page = (ROOT / name).read_text(encoding='utf-8')
-    assets.feed(page)
+    document = Assets()
+    document.feed(page)
+    assets.paths.update(document.paths)
+    if name in pages[:2]:
+        # Prevent mixed releases from historical homepage overlays.
+        story = '/tr/arsiv/7december/' if name.startswith('tr/') else '/archive/7december/'
+        if not {'#archive-note', story} <= document.links or not {'archive-note', 'plates', 'plate-choices'} <= document.ids:
+            raise SystemExit(f'{name}: missing archive links or project selector')
+        if not {'formsemble', 'demandweft'} <= set(document.projects) or len(document.projects) < 15:
+            raise SystemExit(f'{name}: incomplete project catalogue')
+        if catalogue is not None and document.projects != catalogue:
+            raise SystemExit('The two languages contain different projects or project orders')
+        catalogue = document.projects
     # Fonts are referenced from the inline stylesheet rather than from an attribute.
     assets.paths.update(path.lstrip('/') for path in re.findall(r'url\((/assets/[^)\s]+)\)', page))
 # Sharing images are referenced by absolute URL. The previous card stays published for links cached with it.

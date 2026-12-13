@@ -1,7 +1,7 @@
 """Build crawlable EN/TR pages and discovery files with Python's standard library.
 
 Run: python tools/build-site.py
-Edit src/page.html, assets/site-v14.js and assets/plates-v3.js. Regenerate both index pages.
+Edit src/page.html, assets/site-v15.js and assets/plates-v4.js. Regenerate both index pages.
 """
 from copy import deepcopy
 from dataclasses import dataclass, field
