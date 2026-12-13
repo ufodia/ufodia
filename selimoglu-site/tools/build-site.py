@@ -1,7 +1,7 @@
 """Build crawlable EN/TR pages and discovery files with Python's standard library.
 
 Run: python tools/build-site.py
-Edit src/page.html, src/site.js and src/plates.js. Regenerate both index pages.
+Edit src/page.html, src/site.js, src/orbit.js, src/opening.css and src/atelier.css. Regenerate both index pages.
 """
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -83,7 +83,8 @@ for position, option in enumerate((node for node in source_nodes if 'data-select
     descriptions = [node for node in copy.children if isinstance(node, Node) and node.tag == 'p' and 'data-en' in node.attrs][:1]
     questions = [node for node in nodes(panel) if node.attrs.get('class') == 'panel-question']
     labels = [node for node in nodes(option) if 'data-en' in node.attrs] + descriptions + questions
-    option.attrs['data-search'] = ' '.join([text(option)] + [node.attrs[lang] for node in labels for lang in ('data-en', 'data-tr')])
+    for lang in ('en', 'tr'):
+        option.attrs['data-search-' + lang] = ' '.join(node.attrs['data-' + lang] for node in labels)
 
 # Derive the plate index and each count from the catalogue used to render both languages.
 hosted = [panel for panel in panels.values() if any(
@@ -106,21 +107,20 @@ descriptions = {
 }
 descriptions = {lang: fill(description) for lang, description in descriptions.items()}
 titles = {'en': 'Selimoglu Idea Foundry | Browser Demos & Open-Source AI Skills', 'tr': 'Selimoglu Idea Foundry | Tarayıcı Demoları ve Yapay Zekâ Becerileri'}
+# Both locales share one cacheable stylesheet and a deferred enhancement.
+for output, sources in [('atelier-v1.css', ['atelier.css', 'december-note.css']), ('studio-v1.js', ['orbit.js', 'site.js'])]:
+    bundle = '\n\n'.join((ROOT / 'src' / name).read_text('utf-8').strip() for name in sources)
+    (ROOT / 'assets' / output).write_text(bundle + '\n', encoding='utf-8', newline='\n')
 project_records = []
 for language in ('en', 'tr'):
     document = deepcopy(source)
     all_nodes = list(nodes(document))
     for node in all_nodes:
-        # The menu is already live as soon as the header arrives. Ship the
-        # first scene with its HTML so a slow script request cannot stall it.
-        if node.tag == 'script' and 'data-inline' in node.attrs:
-            name = node.attrs.pop('data-inline')
-            if name not in ('plates.js', 'site.js'):
-                raise ValueError(f'Unexpected inline script: {name}')
-            code = (ROOT / 'src' / name).read_text('utf-8')
-            if '</script' in code.lower():
-                raise ValueError(f'Unsafe inline delimiter in {name}')
-            node.children = ['\n' + code.rstrip() + '\n']
+        if node.tag == 'style' and node.attrs.pop('data-source', None) == 'opening':
+            node.children = [(ROOT / 'src/opening.css').read_text('utf-8')]
+        if 'data-select' in node.attrs:
+            node.attrs.pop('data-search-' + language)
+            node.attrs['data-search'] = node.attrs.pop('data-search-' + ('tr' if language == 'en' else 'en'))
         if 'data-en' in node.attrs and 'data-tr' in node.attrs:
             node.children = [fill(node.attrs['data-' + language])]
         for attr in ('alt', 'aria', 'placeholder', 'href'):
@@ -150,8 +150,10 @@ for language in ('en', 'tr'):
                 node.attrs['content'] = 'tr_TR' if language == 'tr' else 'en_US'
             elif key == 'og:locale:alternate':
                 node.attrs['content'] = 'en_US' if language == 'tr' else 'tr_TR'
+            elif key in ('og:image', 'og:image:secure_url', 'twitter:image'):
+                node.attrs['content'] = BASE + f'assets/orbit-{language}.jpg'
             elif key in ('og:image:alt', 'twitter:image:alt') and language == 'tr':
-                node.attrs['content'] = 'Selimoglu Idea Foundry logosu. Ideas take shape. Yazılım deneyleri, pratik araçlar ve yeni olasılıklar.'
+                node.attrs['content'] = 'Selimoglu Idea Foundry. Fikirler şekil alır. Kobalt mavisi bir şerit üç boyutlu bir düğüme dönüşüyor.'
 
     picker = next(node for node in all_nodes if node.attrs.get('id') == 'project-picker')
     for option in (node for node in all_nodes if 'data-select' in node.attrs):
@@ -181,7 +183,7 @@ for language in ('en', 'tr'):
     graph = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'Organization', '@id': BASE + '#atelier', 'name': 'Selimoglu Idea Foundry',
          'alternateName': 'Selimoglu', 'url': BASE, 'description': descriptions[language],
-         'logo': {'@type': 'ImageObject', 'url': BASE + 'assets/foundry-mark-v3-512.png', 'width': 512, 'height': 512}},
+         'logo': {'@type': 'ImageObject', 'url': BASE + 'assets/selimoglu-orbit.svg'}},
         {'@type': 'WebSite', '@id': BASE + '#website', 'url': BASE, 'name': 'Selimoglu Idea Foundry',
          'alternateName': 'Selimoglu', 'inLanguage': ['en', 'tr'], 'publisher': {'@id': BASE + '#atelier'}},
         {'@type': 'CollectionPage', '@id': page_url + '#page', 'url': page_url, 'name': titles[language],

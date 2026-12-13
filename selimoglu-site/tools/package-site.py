@@ -52,10 +52,14 @@ for name in pages:
         if catalogue is not None and document.projects != catalogue:
             raise SystemExit('The two languages contain different projects or project orders')
         catalogue = document.projects
-    # Fonts are referenced from the inline stylesheet rather than from an attribute.
+    # Fonts are referenced from the stylesheets rather than from an attribute.
     assets.paths.update(path.lstrip('/') for path in re.findall(r'url\((/assets/[^)\s]+)\)', page))
+for path in list(assets.paths):
+    if path.endswith('.css'):
+        css = (ROOT / path).read_text(encoding='utf-8')
+        assets.paths.update(url.lstrip('/') for url in re.findall(r'url\((/assets/[^)\s]+)\)', css))
 # Sharing images are referenced by absolute URL. The previous card stays published for links cached with it.
-assets.paths.update(('assets/december-en.jpg', 'assets/december-tr.jpg', 'assets/social-share-v2.jpg', 'assets/social-share-v1.png'))
+assets.paths.update(('assets/escapement-v1.js', 'assets/fonts/fraunces-v1.woff2', 'assets/december-en.jpg', 'assets/december-tr.jpg', 'assets/orbit-tr.jpg', 'assets/orbit-en.jpg', 'assets/social-share-v2.jpg', 'assets/social-share-v1.png'))
 # The Open Font License asks that its text travel with the font files.
 assets.paths.update(path.relative_to(ROOT).as_posix() for path in (ROOT / 'assets/fonts').glob('OFL-*.txt'))
 verification = ['BingSiteAuth.xml'] if (ROOT / 'BingSiteAuth.xml').is_file() else []

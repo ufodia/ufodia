@@ -8,9 +8,8 @@ def archive_note(html, lang):
     marker = '<section class="community"'
     if html.count(marker) != 1 or 'id="archive-note"' in html:
         raise ValueError('Expected a single, unmodified archive insertion point')
-    css = (ROOT / 'src/december-note.css').read_text('utf-8').strip()
     feature = (ROOT / f'src/december-note-{lang}.html').read_text('utf-8').strip()
-    return html.replace('</head>', f'<style>{css}</style></head>').replace(marker, feature + '\n' + marker)
+    return html.replace(marker, feature + '\n' + marker)
 
 
 def archive_links(overview):

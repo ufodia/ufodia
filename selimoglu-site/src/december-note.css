@@ -1,4 +1,16 @@
-.archive-note{color:var(--paper);background:radial-gradient(ellipse at 72% 55%,#233953,#091321 68%);scroll-margin-top:0;padding:clamp(42px,5.8vw,84px) 0}.archive-note .wrap{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:3%}
+.archive-note{background:radial-gradient(ellipse 60% 110% at 78% 54%,#203f8b 0%,#101e44 48%,#0b132a 90%);color:white;position:relative;overflow:clip;padding:clamp(48px,6vw,120px) 0}
+.archive-note .wrap{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:5%}
+.archive-note h2{font-size:clamp(54px,5.8vw,96px);line-height:1.015;letter-spacing:-.056em;font-weight:535;margin:26px 0;text-wrap:balance}
+.archive-note p:not(.an-date){max-width:42ch;font-size:clamp(17px,1.4vw,23px);line-height:1.58;color:#d3defc}
+.archive-note .an-date{color:#adc8ff}
+.archive-note a{margin-top:27px;border-bottom:1px solid #afc5ee}
+.archive-note a:hover{color:#aecaff}
+.an-clock{view-transition-name:december-clock}
+@media(max-width:760px){
+ .archive-note .wrap{grid-template-columns:1fr;gap:20px}
+ .archive-note h2{font-size:clamp(39px,10vw,64px);margin:22px 0}
+ .archive-note .an-clock{width:min(84%,345px)}
+}
 .an-clock{position:relative;width:100%;max-width:485px;justify-self:center}
 .an-clock img{display:block;width:100%;height:auto;pointer-events:none}
 .an-works{display:none}
@@ -29,4 +41,3 @@
     transition:transform 300ms cubic-bezier(.21,.62,.34,1)
   }
 }
-.archive-note p{max-width:43ch;font-size:clamp(18px,1.5vw,23px);color:#d8e3ed;line-height:1.5}.archive-note p.an-date{font:13px/1.5 var(--mono);text-transform:uppercase;color:var(--seed);letter-spacing:.105em}.archive-note h2{font:385 clamp(45px,5.1vw,84px)/1.07 var(--display);letter-spacing:-.06em;text-wrap:balance;color:var(--paper);margin:22px 0}.archive-note a{display:inline-flex;align-items:center;gap:16px;color:var(--seed);min-height:46px;font-weight:600;border-bottom:1px solid currentColor;margin-top:18px}.archive-note a span{font-size:23px}.archive-note a:hover{color:white}.archive-note a:focus-visible{outline-color:var(--seed)}@media(max-width:730px){.archive-note .wrap{grid-template-columns:1fr;gap:15px}.an-clock{width:min(82%,320px)}.archive-note h2{font-size:clamp(40px,10.8vw,57px)}}

@@ -4,39 +4,30 @@ Static bilingual portfolio for https://selimoglu.org/. English lives at `/`; Tur
 
 ## Source and preview
 
-Edit `src/page.html` for content/styles and `src/site.js` plus `src/plates.js` for interactions, then run:
+Edit `src/page.html` for bilingual content, `src/opening.css` for first-screen styles and motion, and `src/atelier.css` for the catalogue and supporting sections. Change project behaviour in `src/site.js` and the model in `src/orbit.js`. The build uses Python 3.10+ and its standard library. From this directory on Windows, build and serve only the packaged files in a new temporary directory.
 
 ```powershell
-python tools/build-site.py
-python -m http.server 8765 --bind 127.0.0.1
+$preview = Join-Path $env:TEMP ("foundry-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $preview | Out-Null
+python -B tools/build-site.py
+python -B tools/package-site.py --output "$preview/site.zip"
+python -m zipfile -e "$preview/site.zip" "$preview/public"
+python -m http.server 8765 --bind 127.0.0.1 --directory "$preview/public"
 ```
 
-The build embeds the first scene from the two JavaScript source files in each homepage. The compact menu initializes directly after the header, before any external script. Keep the previously published `assets/plates-v4.js` and `assets/site-v15.js` on the server for cached pages. When testing, delay external scripts and fonts separately and check the header, controls and first scene for layout shifts.
+Open `http://127.0.0.1:8765/tr/` and `http://127.0.0.1:8765/`. Check each language link, project fragment, the 7 December archive and the return link. A local preview and a source push leave production untouched. This directory is the canonical Windows source. The older standalone `buy_me_coffee/selimoglu-site` folder is historical.
 
-The build uses only Python's standard library. It generates `index.html`, `tr/index.html`, `sitemap.xml`, `robots.txt` and `llms.txt`. Do not edit generated files directly. Copy may cite the collection's size as `{projects}`, `{demos}` and `{skills}`; the build counts the project panels, hosted demos and skill entries and inserts the results, so the numbers cannot drift. When publishing content changes, update the sitemap's explicit last-modified date in the build script. Preview both `/` and `/tr/`.
-
-This repository directory is the canonical source. The earlier standalone `buy_me_coffee/selimoglu-site` folder is a historical copy, not a publication source.
-
-Project search works across both languages. Category filters, keyboard selection, project fragment links and native screenshot dialogs enhance the HTML. Without JavaScript, every project, screenshot, demo/source link and language link remains available. Public demo scopes and synthetic examples are described in each panel.
+The build writes `index.html`, `tr/index.html`, `assets/atelier-v1.css`, `assets/studio-v1.js`, `sitemap.xml`, `robots.txt` and `llms.txt`. The opening styles and compact menu travel with the HTML. The shared stylesheet follows the first section. The shared script is deferred. The builder counts real project panels, hosted demos and skill entries for `{projects}`, `{demos}` and `{skills}`. Update the explicit sitemap dates on content changes. Version shared assets when replacing a published copy.
 
 ## Design and motion
 
-The ruled marks above each section echo the plate engravings. The header links to the archive and tracks the visible section. Entrances begin when an element reaches the viewport, including the selected project after a long jump. Leaving and returning to a section replays its entrance. The process image stays visible even if scroll observation is unavailable. The Canvas fallback rotates the plates as the stack crosses the viewport. The route transition is a progressive enhancement for supported same-origin navigations. For keyboard testing, follow a plate to its project, switch entries, then open and dismiss a screenshot. Check both motion preferences.
+The folded blue S is echoed by one continuous band. A fixed sculpture would let visitors look at the art. The interactive version lets them use it to browse software. Five curves with three variations each give each of the 15 current projects a distinct shape. Each transition interpolates position and normal buffers on a single indexed mesh. The shader calculates the ridges and reflections locally. The model has 17,472 triangles, a single draw per active frame and a maximum drawing buffer of 1280 by 1070. The introduction settles after 4.55 seconds. Offscreen scenes and hidden tabs stop drawing. Reduced motion suppresses automatic movement and interpolated transitions.
 
+The first screen uses Instrument Sans and one preloaded font. WebGL initialization follows first contentful paint in supporting browsers. Canvas 2D can project the current form after context loss. A local WebP covers script-free browsing. Project screenshots and the clock enhancement load near their sections. Both languages retain project questions, demo or installation links, source links, screenshot links and archive navigation in plain HTML.
 
-The opening view uses one projected metal plate per real project. The folded S and chartreuse accent come from the existing Foundry mark. A static frontispiece would introduce the studio but keep discovery a scroll away. The stack links directly to each project's question, demo or setup guide and source. Project numbers in the index correspond to the selector. Instrument Sans sets the headlines and body, Fraunces the questions and display accents. Both are self-hosted with local fallbacks. See ASSETS.md for font and image sources.
+Test arrows, Home/End, horizontal drag, keyboard selection from the grid and a quick sequence of inputs. Check that the project title, category and external link all follow the selection. Open a project, filter by name or topic in either language, navigate filtered results, enlarge an image and press Escape. Verify focus returns, the native selector works on a phone and the mobile menu closes. Repeat with reduced motion, no WebGL and JavaScript disabled. The root accessibility review predates this design.
 
-After the opening twist, scrolling fans the plates into a wheel and lays them out in a selectable index. The stack lid carries the selected number and name. Compact layouts offer a native project names menu above the numbered plates. It lists every project alongside its plate number. Larger plates carry the project name as well. Use **Project grid** or **Proje dizini** to switch without scrolling. When the plates are still in their circular spread, the switch finishes opening the index. Hover or keyboard focus catches a reflection on one plate. Only the chartreuse plate represents the selected project. Arrow keys, arrow buttons, Home/End, a horizontal swipe or picking a numbered plate update the selected question, description and catalogue link. The preview links directly to the demo, practice page or installation guide from the same project panel as the search index. Navigation below a project steps through the filtered results, including on phones, with keyboard focus restored to the new heading. The transformation follows native scrolling and reverses on the way up. With reduced motion, the two views switch by explicit choice only.
-
-The WebGL 2 renderer in `src/plates.js` draws on demand, reuses a single bevelled mesh and a monochrome atlas and stops when hidden. When WebGL is unavailable or lost, Canvas 2D projects the same model and reuses the grid, selection and controls. If the renderer itself is missing, catalogue links and navigation remain available. Without JavaScript, visitors see the original titanium sculpture and can browse every project by anchor. The compact navigation on small screens supports keyboard input, and the catalogue switches to a native picker.
-
-The renderer has a budget of 15 opaque draws per frame, one per project, with no extra lighting passes or particles. Its three mesh levels use 10, 7 or 5 segments per corner (528, 384 or 288 triangles per plate). The level follows the rendered size. Each card occupies one 384 × 224 tile in a shared mipmapped atlas. A single orthographic view is capped at 1400 × 1200, or 900 × 880 on narrow layouts. Studio highlights are simulated in the shader. No model, library or texture download is needed.
-
-To check the interaction, preview both languages. Scroll to the circular fan, then the spread, select a plate and use the large project link. Return to the top and repeat with the grid toggle followed by Tab, arrow keys and End. Test with reduced motion and WebGL disabled. On a browser without WebGL the original projected stack and direct project links remain available.
-
-The featured project links work as HTML anchors. With JavaScript they reveal the matching project, clear stale filters, and move keyboard focus to its heading. They preserve the project fragment on a language switch. The main copy stays visible while section transitions and the approach timeline gain motion progressively.
-
-The accessibility review in the repository root describes the layout before this redesign. Project keyboard navigation, modal focus recovery and responsive reflow are checked in the browser after a build.
+`tools/render-orbit.cjs` rebuilds the checked-in script-free still, touch icon and English and Turkish sharing cards from the model and vector logo. Optional regeneration uses Node, Chrome and `playwright-core` (tested with 1.66.0). Install that package in a separate tools directory, point `NODE_PATH` to its `node_modules` and run `node tools/render-orbit.cjs`. This step is unnecessary for an ordinary build. Earlier plate sources remain for recovery only.
 
 ## Images
 
@@ -49,7 +40,7 @@ python tools/build-site.py
 python tools/package-site.py --output site-release.zip
 ```
 
-Upload the reviewed ZIP to the cPanel document root and extract it there. It contains only public pages, discovery files and referenced assets; assets precede HTML. It excludes `src/`, `tools/`, documentation, PNG masters and unused derivatives. Preserve `nope/`, ownership verification files, `assets/site-v3.js`, `assets/site-v4.js`, `assets/site-v5.js`, `assets/site-v6.js`, `assets/site-v7.js`, `assets/site-v8.js`, `assets/site-v9.js`, `assets/site-v10.js`, `assets/site-v11.js`, `assets/site-v12.js`, `assets/plates-v1.js`, `assets/site-v13.js`, `assets/plates-v2.js` `assets/site-v14.js`, `assets/plates-v3.js` and unrelated server configuration. Cached older HTML may still request those script versions. The server already provides gzip and one-week image caching; no server configuration change is required. The font files are new: after the first deployment, check that `.woff2` is served as `font/woff2`, and change the versioned file name rather than overwriting a font behind a cached URL.
+After explicit release approval and a fresh backup, upload the reviewed ZIP to the cPanel document root and extract it there. It contains only public pages, discovery files and referenced assets; assets precede HTML. It excludes `src/`, `tools/`, documentation, PNG masters and unused derivatives. Preserve `nope/`, ownership verification files, `assets/site-v3.js`, `assets/site-v4.js`, `assets/site-v5.js`, `assets/site-v6.js`, `assets/site-v7.js`, `assets/site-v8.js`, `assets/site-v9.js`, `assets/site-v10.js`, `assets/site-v11.js`, `assets/site-v12.js`, `assets/plates-v1.js`, `assets/site-v13.js`, `assets/plates-v2.js`, `assets/site-v14.js`, `assets/plates-v3.js`, `assets/plates-v4.js`, `assets/site-v15.js` and unrelated server configuration. Cached older HTML may still request those script versions. The server already provides gzip and one-week image caching; no server configuration change is required. The font files are new: after the first deployment, check that `.woff2` is served as `font/woff2`, and change the versioned file name rather than overwriting a font behind a cached URL.
 
 `BingSiteAuth.xml` is Bing's public site-verification file. Keep it at the production document root; the packaging script includes it when present. It preserves Bing ownership across future deployments without connecting the Search Console account.
 
@@ -59,15 +50,15 @@ After deployment, verify public HTML/asset hashes and MIME types, both languages
 
 ## Search and AI discovery
 
-The build publishes accurate WebSite, Organization and project ItemList JSON-LD, a two-URL sitemap and compact `llms.txt` navigation aid. The latter is a community convention, not a search-engine requirement. The robots wildcard policy preserves previous default crawler access while excluding `nope/`; it does not separately change training-crawler policy. No fabricated services, reviews, ratings, legal identity, SearchAction or agent capabilities are declared. Crawl eligibility and valid structured data do not guarantee indexing, ranking or AI citations.
+The build publishes accurate WebSite, Organization and project ItemList JSON-LD, a four-URL sitemap and compact `llms.txt` navigation aid. The latter is a community convention, not a search-engine requirement. The robots wildcard policy preserves previous default crawler access while excluding `nope/`; it does not separately change training-crawler policy. No fabricated services, reviews, ratings, legal identity, SearchAction or agent capabilities are declared. Crawl eligibility and valid structured data do not guarantee indexing, ranking or AI citations.
 
 See [the 2026-11-15 search visibility check](SEARCH-VISIBILITY-2026-11-15.md) for verified Bing setup, sitemap processing and actual ChatGPT, Bing Copilot Search and Perplexity observations. Keep brand discovery separate from retrieval after explicitly supplying the domain.
 
-Social preview metadata is in initial HTML with a versioned 1200x630 branded image (`social-share-v2.jpg`, rendered by `tools/render-brand.py`). Application-specific preview tests remain pending account sign-in at the user's request; do not report them as completed.
+Social preview metadata is in initial HTML with a 1200×630 image for each language (`orbit-en.jpg` and `orbit-tr.jpg`). Application-specific preview tests remain pending account sign-in at the user's request; do not report them as completed.
 
 ## December archive
 
-Maintain the two articles in `archive/7december/index.html` and `tr/arsiv/7december/index.html`. The standard build incorporates the paired excerpts and stylesheet from `src/december-note*`. The calendar in `assets/december-plate.svg` is original artwork. To regenerate the two sharing images using Chrome and playwright-core, run `node tools/render-december-cards.cjs`. Both JPEGs are checked in.
+Maintain the two articles in `archive/7december/index.html` and `tr/arsiv/7december/index.html`. The standard build incorporates the paired excerpts and stylesheet from `src/december-note*`. The two standalone essays share `assets/december-orbit.css`. The calendar in `assets/december-plate.svg` is original artwork. To regenerate the two sharing images using Chrome and playwright-core, run `node tools/render-december-cards.cjs`. Both JPEGs are checked in.
 
 On 13 December 2026 the full release brought the 15-project catalogue, 3D selector and bilingual essay together. The archive preview uses two SVG layers and a glass reflection controlled by `assets/escapement-v1.js`. Reduced motion and unavailable layers retain the original illustration. Archive navigation opens `#archive-note` first. The historical `#archive` destination still reaches the GitHub selection.
 

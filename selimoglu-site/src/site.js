@@ -12,7 +12,9 @@
   const empty = document.querySelector('.project-empty');
   const workbench = document.querySelector('.workbench');
   const normalize = value => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ı/g, 'i');
-  const index = new Map(options.map(option => [option.dataset.select, normalize(option.dataset.search || option.textContent)]));
+  const index = new Map(options.map(option => [option.dataset.select, normalize([option.dataset.search,option.textContent,
+    document.querySelector(option.hash+' .panel-question').textContent,
+    document.querySelector(option.hash+' .panel-copy p').textContent].join(' '))]));
   let active = options[0].dataset.select, activeFilter = 'all';
 
   // Preserve previously shared language-query links; canonical pages determine language.
@@ -61,6 +63,7 @@
   function select(id, focus = false, sync = true) {
     if (!options.some(option => option.dataset.select === id && !option.hidden)) return;
     active = id;
+    window.dispatchEvent(new CustomEvent('catalogue',{detail:id}));
     const selected = document.getElementById('project-' + id);
     selected.style.setProperty('--index', Number(selected.dataset.spine) / panels.length);
     options.forEach(option => {
@@ -205,7 +208,7 @@
       event.preventDefault();
       lastPreview = link;
       document.getElementById('preview-dialog-title').textContent = link.dataset.preview;
-      const preview = link.querySelector('img');
+      const preview = link.querySelector('img') || link.querySelector('template').content.querySelector('img');
       image.width = preview.getAttribute('width');
       image.height = preview.getAttribute('height');
       image.alt = preview.alt;
@@ -222,151 +225,153 @@
   }
 })();
 
-// Motion layer. Kept apart from the project index above so a fault here cannot break navigation.
-// The head script sets .motion only when reduced motion is not requested; without it nothing below hides content.
-(() => {
-  const root = document.documentElement;
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  let motion = !preference.matches;
-  function updateMotion() {
-    motion = !preference.matches;
-    root.classList.toggle('motion', motion);
-    root.classList.toggle('still', !motion);
-  }
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-  const communityArt = document.querySelector('.community-art');
-  const communityImage = communityArt && communityArt.querySelector('img');
-  const principles = document.querySelector('.principles');
-  const steps = principles ? Array.from(principles.children) : [];
 
-  // Timed entrances start at the destination, even after a long project jump.
-  // No pre-hidden states. Native navigation, failed scripts and still mode all
-  // leave the underlying images and text in place.
-  const chapters = Array.from(document.querySelectorAll('.main-nav a'), link => ({
-    link, section:document.getElementById(link.hash.slice(1))
-  }));
-  const header = document.querySelector('.header-inner');
-  if ('IntersectionObserver' in window) {
-    const entered = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        entry.target.classList.toggle('in-frame',entry.isIntersecting);
-      }
-    }, {rootMargin:'-64px 0px -9% 0px'});
-    document.querySelectorAll('.section-heading, .community-head, .approach-head, .contact-layout, '
-      + '.work-start-list li, .plate-story, .panel-meta, .project-preview, .cli-example, '
-      + '.process-image, .github-feature-card, .principles li').forEach(el => entered.observe(el));
-    // Decode shortly before arrival. Lazy images clipped by an entrance can
-    // otherwise stay blank until after the visitor has passed the figure.
-    const approach = document.querySelector('.process-image img');
-    const preload = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        approach.loading = 'eager';
-        preload.disconnect();
-      }
-    }, {rootMargin:'700px 0px'});
-    preload.observe(approach);
+/* The catalogue is usable independently of the sculpture. */
+(()=>{
+  const motion=matchMedia('(prefers-reduced-motion:reduce)');
+  const $=selector=>document.querySelector(selector);
+  const stage=$('.folio-stage'), grid=$('.plate-index'),toggle=$('.plate-switch');
+  const link=$('.folio-link'),external=$('.plate-try'),label=$('.folio-caption');
+  const items=Array.from(document.querySelectorAll('[data-select]'));
+  const n=items.length, tr=document.documentElement.lang==='tr';
+  const gridName=toggle.getAttribute('aria-label');
+  const path=toggle.querySelector('path'),squares=path.getAttribute('d');
+  const small=matchMedia('(max-width:560px)');
+  function nameGrid(){
+    const closed=grid.hidden;
+    const title=closed?gridName:tr?'Kapat':'Close';
+    const compact=closed&&small.matches;
+    toggle.querySelector('span').textContent=compact?(tr?'Dizin':'Grid'):title;
+    toggle.setAttribute('aria-label',compact?(tr?'Dizin, tüm projeler':'Grid, all projects'):title);
+    path.setAttribute('d',closed?squares:'M5 12h14M12 5v14');
   }
-
-  // Scroll-linked depth and the approach timeline.
-  let queued = false;
-  function onScroll() {
-    queued = false;
-    const height = innerHeight;
-    const progress = clamp(scrollY / Math.max(1, root.scrollHeight - height), 0, 1);
-    const active = progress >= .999 ? chapters.at(-1) :
-      chapters.filter(item=>item.section.getBoundingClientRect().top < height*.38).at(-1);
-    for (const item of chapters) {
-      if (item === active) {
-        if (!item.link.hasAttribute('aria-current')) item.link.setAttribute('aria-current','location');
-      } else item.link.removeAttribute('aria-current');
-    }
-    header.style.setProperty('--read',motion ? progress.toFixed(4) : '0');
-    if (motion && communityImage) {
-      const box = communityArt.getBoundingClientRect();
-      if (box.bottom > 0 && box.top < height) {
-        const progress = clamp((height - box.top) / (height + box.height), 0, 1);
-        communityImage.style.transform = 'translate3d(0,' + (-progress * 0.19 * box.height).toFixed(1) + 'px,0)';
-      }
-    }
-    if (principles) {
-      const box = principles.getBoundingClientRect();
-      const progress = motion ? clamp((height * 0.86 - box.top) / (height * 0.5), 0, 1) : 1;
-      principles.style.setProperty('--p', progress.toFixed(3));
-      steps.forEach((step, i) => step.classList.toggle('is-on', progress >= [0.03, 0.4, 0.76][i]));
-    }
-  }
-  const requestScroll = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
-  addEventListener('scroll', requestScroll, {passive: true});
-  addEventListener('resize', requestScroll, {passive: true});
-  if ('ResizeObserver' in window) new ResizeObserver(requestScroll).observe(document.body);
-  onScroll();
-
-  preference.addEventListener('change', () => {
-    updateMotion();
-    if (!motion) communityImage?.style.removeProperty('transform');
-    requestScroll();
+  small.addEventListener('change',nameGrid);
+  nameGrid();
+  const num=i=>String(i+1).padStart(2,'0');
+  let active=Math.max(0,items.findIndex(item=>item.hash===location.hash)),draw;
+  const btns=items.map((item,i)=>{
+    const key=document.createElement('button'),no=document.createElement('span');
+    no.textContent=num(i);
+    key.type='button';key.append(no,item.querySelector('strong').textContent);
+    const kind=document.createElement('small');
+    kind.textContent=item.querySelector('.option-copy>span').textContent;
+    key.append(kind);
+    key.style.setProperty('--n',i);grid.append(key);
+    key.addEventListener('click',()=>{choose(i);open(false,true)});
+    key.addEventListener('keydown',e=>{
+      const k={ArrowRight:i+1,ArrowLeft:i-1,ArrowUp:i-3,ArrowDown:i+3,Home:0,End:n-1}[e.key];
+      if(k===undefined)return;
+      e.preventDefault();btns[(k+n)%n].focus({preventScroll:true});
+    });
+    return key;
   });
-})();
-
-/* One solid plate per project. Draw only when selection, orientation or resolution changes.
-   Orthographic projection keeps the stamp aligned with the machined faces. */
-(() => {
-  let canvas = document.querySelector('#plates');
-  const deck = document.querySelector('.folio');
-  const items = Array.from(document.querySelectorAll('[data-select]'));
-  const count = items.length;
-  if (!deck || !count) return;
-  const label = deck.querySelector('.folio-link');
-  const number = deck.querySelector('.folio-number');
-  const kind = deck.querySelector('.folio-kind');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let current = 0;
-  let invalidate = () => {};
-  function choose(index) {
-    const next = (index + count) % count;
-    if (next !== current && !reduced.matches && label.hasAttribute('data-picked')) {
-      const alternate = deck.classList.toggle('change-a');
-      deck.classList.toggle('change-b', !alternate);
-      deck.style.setProperty('--direction',index<current ? '-22px' : '22px');
+  function choose(index){
+    const next=(index+n)%n,item=items[next];
+    if(active!==next&&!motion.matches && label.animate){
+      label.getAnimations().forEach(a=>a.cancel());
+      label.animate([{transform:'translate3d(0,9px,0)',opacity:.15},{transform:'none',opacity:1}],{duration:450,easing:'cubic-bezier(.17,.84,.15,1)'});
     }
-    current = next;
-    const item = items[current];
-    label.href = item.hash;
-    label.firstElementChild.textContent = item.querySelector('strong').textContent;
-    kind.textContent = item.querySelector('.option-copy>span').textContent;
-    number.textContent = String(current + 1).padStart(2, '0');
-    invalidate();
+    active=next;
+    link.href=item.hash;link.firstElementChild.textContent=item.querySelector('strong').textContent;
+    $('.folio-number').textContent=num(active);
+    $('.folio-kind').textContent=item.querySelector('.option-copy>span').textContent;
+    const demo=$(item.hash+' .demo-link');
+    external.href=demo.href;external.hidden=false;
+    external.querySelector('.try-label').textContent=demo.firstElementChild.textContent;
+    const description=demo.firstElementChild.textContent+' · '+link.firstElementChild.textContent;
+    external.title=description;external.setAttribute('aria-label',description);
+    btns.forEach((b,i)=>{b.tabIndex=i===active?0:-1;b.setAttribute('aria-pressed',String(i===active))});
+    draw?.(active);
   }
-  deck.querySelectorAll('[data-step]').forEach(button => {
-    button.addEventListener('click', () => choose(current + Number(button.dataset.step)));
-    button.addEventListener('keydown', e => {
-      if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
-      e.preventDefault();
-      choose(e.key === 'Home' ? 0 : e.key === 'End' ? count - 1 : current + (e.key === 'ArrowLeft' ? -1 : 1));
+  function open(state,restore){
+    stage.classList.toggle('has-index',state);
+    toggle.setAttribute('aria-expanded',String(state));grid.hidden=!state;nameGrid();
+    if(restore)toggle.focus({preventScroll:true});
+  }
+  toggle.hidden=false;$('.folio-actions').hidden=false;
+  toggle.addEventListener('click',()=>open(grid.hidden));
+  stage.addEventListener('keydown',e=>{if(e.key==='Escape'&&!grid.hidden)open(false,true)});
+  window.addEventListener('catalogue',e=>choose(items.findIndex(item=>item.dataset.select===e.detail)));
+  function step(i){open(false);choose(active+i)}
+  document.querySelectorAll('[data-step]').forEach(b=>{
+    b.addEventListener('click',()=>step(Number(b.dataset.step)));
+    b.addEventListener('keydown',e=>{
+      const delta={ArrowLeft:-1,ArrowRight:1,Home:-active,End:n-active-1}[e.key];
+      if(delta!==undefined){e.preventDefault();step(delta)}
     });
   });
-  choose(Math.max(0,items.findIndex(item => item.hash === location.hash)));
-  reduced.addEventListener('change',()=>deck.classList.remove('change-a','change-b'));
-  label.dataset.picked = '';
-  deck.querySelector('.folio-actions').hidden = false;
-  // Remount the exact same scene on 2D canvas after GPU loss. Replacing
-  // the canvas is necessary because a context type cannot be changed in place.
-  function mount(software=false,resume=null) {
-    const fallback = state => {
-      const copy = canvas.cloneNode(false);
-      canvas.replaceWith(copy);
-      canvas = copy;
-      mount(true,state);
-    };
-    try {
-      const render = window.mountPlates?.({canvas,deck,items,choose,reduced,fallback,software,resume,current:()=>current});
-      if (render) { invalidate=render; return; }
-    } catch (error) {
-      if (!software) return fallback();
+  choose(active);
+  const boot=()=>{
+    try{
+      draw=foundryScene($('#plates'),$('.still-life'),motion,step);
+      draw(active);
+    }catch{
+      $('.still-life').classList.add('backup');$('.drag').hidden=true;
     }
-    // Project links and arrows remain usable on a text-only browser.
-    invalidate=()=>{};
-    deck.querySelector('.folio-stage').hidden=true;
+  };
+  // Let the browser paint the title and usable controls before shader compilation.
+  const afterPaint=()=>requestAnimationFrame(()=>setTimeout(boot,0));
+  if(window.PerformanceObserver?.supportedEntryTypes?.includes('paint')){
+    const fallback=setTimeout(()=>{ready.disconnect();afterPaint()},2200);
+    const ready=new PerformanceObserver(entries=>{
+      if(!entries.getEntriesByName('first-contentful-paint').length)return;
+      clearTimeout(fallback);ready.disconnect();afterPaint();
+    });
+    ready.observe({type:'paint',buffered:true});
+  }else requestAnimationFrame(afterPaint);
+})();
+
+/* In ordinary scrolling the next illustration is prepared just ahead
+   of view. Fragment jumps and script-free navigation retain the same URLs. */
+(()=>{
+  const root=document.documentElement;
+  const media=matchMedia('(prefers-reduced-motion:reduce)');
+  const onApproach=(nodes,load,margin)=>{
+    if(!window.IntersectionObserver){nodes.forEach(load);return}
+    const io=new IntersectionObserver(entries=>{
+      for(const e of entries)if(e.isIntersecting){io.unobserve(e.target);load(e.target)}
+    },{rootMargin:margin});
+    nodes.forEach(node=>io.observe(node));
+  };
+  onApproach(document.querySelectorAll('.art-slot'),box=>{
+    const t=box.querySelector('template');
+    if(t){
+      const img=document.importNode(t.content.querySelector('img'),true);
+      img.loading='eager';img.decoding='async';t.replaceWith(img);
+    }
+  },'95px 0px');
+  onApproach(document.querySelectorAll('.an-clock'),()=>{
+    const script=document.createElement('script');
+    script.src='/assets/escapement-v1.js';document.head.append(script);
+  },'380px 0px');
+  const scenes=document.querySelectorAll('.section-heading,.work-start-list li,.archive-note .wrap,.community-head,.github-feature-card,.approach-head,.principles li,.contact-layout,.process-image');
+  if(window.IntersectionObserver){
+    const enter=new IntersectionObserver(entries=>{
+      for(const e of entries)e.target.classList.toggle('entered',e.isIntersecting);
+    },{rootMargin:'-3% 0px -3% 0px'});
+    scenes.forEach(node=>enter.observe(node));
   }
-  mount();
+  const anchors=Array.from(document.querySelectorAll('.main-nav a'),a=>[a,document.getElementById(a.hash.slice(1))]);
+  const header=document.querySelector('.site-header'),photo=document.querySelector('.proof');
+  let queued=false;
+  function move(){
+    queued=false;
+    const end=root.scrollHeight-innerHeight;
+    const top=window.scrollY;
+    root.classList.toggle('scrolled',top>6);
+    header.style.setProperty('--read',media.matches?'0':(top/Math.max(end,1)).toFixed(4));
+    const current=top>=end-2?anchors.at(-1):anchors.filter(pair=>pair[1].getBoundingClientRect().top<innerHeight*.4).at(-1);
+    for(const entry of anchors){
+      const a=entry[0];
+      if(current===entry)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+    }
+    if(!media.matches){
+      const r=photo.getBoundingClientRect();
+      if(r.bottom>=0&&r.top<=innerHeight)photo.style.setProperty('--turn',Math.max(-1,Math.min(1,(r.top+r.height/2-innerHeight/2)/innerHeight)).toFixed(3));
+    }
+  }
+  const refresh=()=>{if(!queued){queued=true;requestAnimationFrame(move)}};
+  window.addEventListener('resize',refresh);window.addEventListener('scroll',refresh,{passive:true});
+  media.addEventListener('change',()=>{root.classList.toggle('motion',!media.matches);root.classList.toggle('still',media.matches);refresh()});
+  refresh();
 })();
