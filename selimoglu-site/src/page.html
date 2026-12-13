@@ -100,6 +100,8 @@ html:lang(tr) .hero h1{font-size:clamp(69px,9vw,144px)}
 .folio-link::after{content:"";position:absolute;inset:0;min-height:44px}
 .folio-kind{font-size:14px;color:var(--muted)}
 .folio-actions{display:flex;gap:8px}
+/* Reserve controls during streaming, while keeping the no-script flow intact. */
+:is(.motion,.still) .folio-actions[hidden]{display:flex!important;visibility:hidden}
 .folio-actions button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #a6b1b0;border-radius:50%;background:transparent;color:var(--ink);transition:background .25s,border-color .25s}
 .folio-actions button:is(:focus-visible,:hover){background:var(--seed);border-color:var(--seed)}
 .folio-actions button:active{background:#abcd42}
@@ -560,8 +562,8 @@ body{font-size:17px}
   .with-plates .folio-stage canvas{top:48px;height:calc(100% - 48px)}
 }
 @media(max-width:900px){
-  .with-plates .folio{margin-top:9px}
-  .with-plates .folio-stage{height:clamp(298px,66vw + 54px,434px)}
+  :is(.motion,.still) .hero .folio{margin-top:9px}
+  :is(.motion,.still) .hero .folio-stage{height:clamp(298px,66vw + 54px,434px)}
 }
 @media(max-width:360px){
   .plate-switch{padding-inline:10px;gap:6px}
@@ -782,6 +784,21 @@ html.is-enhanced{scroll-padding-top:var(--header)}
 </style></head><body>
 <a data-en="Skip to content" data-tr="İçeriğe geç" class="skip" href="#content">Skip to content</a>
 <header class="site-header"><div class="wrap header-inner"><a class="identity" href="#home"><img class="brand-mark" src="/assets/foundry-mark-v3.svg" width="42" height="42" alt=""><span class="brand-name">Selimoglu <small>Idea Foundry</small></span></a><button class="nav-toggle" aria-controls="nav-links" aria-expanded="false" hidden type="button"><span data-en="Menu" data-tr="Menü">Menu</span><i aria-hidden="true"></i></button><nav id="nav-links" class="main-nav" aria-label="Main navigation" data-en-aria="Main navigation" data-tr-aria="Ana menü"><a data-en="Projects" data-tr="Projeler" href="#work">Projects</a><a data-en="Archive" data-tr="Arşiv" href="#archive-note">Archive</a><a data-en="Approach" data-tr="Yaklaşım" href="#about">Approach</a><a data-en="Connect" data-tr="İletişim" href="#connect">Connect</a></nav><div class="language" role="group" aria-label="Language" data-en-aria="Language" data-tr-aria="Dil"><a href="/" data-lang="en" aria-label="EN - English" aria-current="page" lang="en" hreflang="en">EN</a><a href="/tr/" data-lang="tr" aria-label="TR - Türkçe" lang="tr" hreflang="tr">TR</a></div></div></header>
+<script>
+(() => {
+  const toggle = document.querySelector('.nav-toggle');
+  const nav = document.getElementById('nav-links');
+  const close = () => toggle.setAttribute('aria-expanded','false');
+  toggle.hidden = false;
+  toggle.addEventListener('click',() => toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded') !== 'true')));
+  nav.addEventListener('click',close);
+  document.addEventListener('keydown',e => {
+    if(e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true') {close();toggle.focus();}
+  });
+  document.addEventListener('focusin',e=>{if(!nav.contains(e.target) && !toggle.contains(e.target))close()});
+  document.addEventListener('click',e=>{if(!toggle.contains(e.target))close()});
+})();
+</script>
 <main id="content" tabindex="-1">
 <section class="hero" id="home" aria-labelledby="hero-title">
 <div class="wrap hero-inner">
@@ -944,4 +961,4 @@ html.is-enhanced{scroll-padding-top:var(--header)}
 </div>
 <div class="footer-bottom"><span>© 2026 Selimoglu Idea Foundry</span><span data-en="Independent software studio in Türkiye" data-tr="Türkiye merkezli bağımsız yazılım atölyesi">Independent software studio in Türkiye</span></div>
 </div></footer>
-<dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-dialog-title"><div class="dialog-header"><h2 id="preview-dialog-title"></h2><form method="dialog"><button class="dialog-close" value="close"><span data-en="Close" data-tr="Kapat">Close</span></button></form></div><img class="dialog-image" id="preview-dialog-image" width="1440" height="900" alt=""><p class="dialog-caption"><span data-en="A real project screenshot. The live demo may have changed since this image was captured." data-tr="Gerçek bir proje ekran görüntüsü. Canlı demo, bu görsel alındıktan sonra değişmiş olabilir.">A real project screenshot. The live demo may have changed since this image was captured.</span></p><div class="dialog-actions"><a id="preview-dialog-original" class="dialog-original" target="_blank" rel="noopener"><span data-en="Open original image" data-tr="Orijinal görseli aç">Open original image</span><span aria-hidden="true">↗</span></a></div></dialog><script src="/assets/plates-v4.js" defer></script><script src="/assets/site-v15.js" defer></script><script src="/assets/escapement-v1.js" defer></script></body></html>
+<dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-dialog-title"><div class="dialog-header"><h2 id="preview-dialog-title"></h2><form method="dialog"><button class="dialog-close" value="close"><span data-en="Close" data-tr="Kapat">Close</span></button></form></div><img class="dialog-image" id="preview-dialog-image" width="1440" height="900" alt=""><p class="dialog-caption"><span data-en="A real project screenshot. The live demo may have changed since this image was captured." data-tr="Gerçek bir proje ekran görüntüsü. Canlı demo, bu görsel alındıktan sonra değişmiş olabilir.">A real project screenshot. The live demo may have changed since this image was captured.</span></p><div class="dialog-actions"><a id="preview-dialog-original" class="dialog-original" target="_blank" rel="noopener"><span data-en="Open original image" data-tr="Orijinal görseli aç">Open original image</span><span aria-hidden="true">↗</span></a></div></dialog><script data-inline="plates.js"></script><script data-inline="site.js"></script><script src="/assets/escapement-v1.js" defer></script></body></html>

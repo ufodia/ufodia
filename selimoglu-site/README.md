@@ -4,12 +4,14 @@ Static bilingual portfolio for https://selimoglu.org/. English lives at `/`; Tur
 
 ## Source and preview
 
-Edit `src/page.html` for content/styles and `assets/site-v15.js` plus `assets/plates-v4.js` for interactions, then run:
+Edit `src/page.html` for content/styles and `src/site.js` plus `src/plates.js` for interactions, then run:
 
 ```powershell
 python tools/build-site.py
 python -m http.server 8765 --bind 127.0.0.1
 ```
+
+The build embeds the first scene from the two JavaScript source files in each homepage. The compact menu initializes directly after the header, before any external script. Keep the previously published `assets/plates-v4.js` and `assets/site-v15.js` on the server for cached pages. When testing, delay external scripts and fonts separately and check the header, controls and first scene for layout shifts.
 
 The build uses only Python's standard library. It generates `index.html`, `tr/index.html`, `sitemap.xml`, `robots.txt` and `llms.txt`. Do not edit generated files directly. Copy may cite the collection's size as `{projects}`, `{demos}` and `{skills}`; the build counts the project panels, hosted demos and skill entries and inserts the results, so the numbers cannot drift. When publishing content changes, update the sitemap's explicit last-modified date in the build script. Preview both `/` and `/tr/`.
 
@@ -26,7 +28,7 @@ The opening view uses one projected metal plate per real project. The folded S a
 
 After the opening twist, scrolling fans the plates into a wheel and lays them out in a selectable index. The stack lid carries the selected number and name. Compact layouts offer a native project names menu above the numbered plates. It lists every project alongside its plate number. Larger plates carry the project name as well. Use **Project grid** or **Proje dizini** to switch without scrolling. When the plates are still in their circular spread, the switch finishes opening the index. Hover or keyboard focus catches a reflection on one plate. Only the chartreuse plate represents the selected project. Arrow keys, arrow buttons, Home/End, a horizontal swipe or picking a numbered plate update the selected question, description and catalogue link. The preview links directly to the demo, practice page or installation guide from the same project panel as the search index. Navigation below a project steps through the filtered results, including on phones, with keyboard focus restored to the new heading. The transformation follows native scrolling and reverses on the way up. With reduced motion, the two views switch by explicit choice only.
 
-The WebGL 2 renderer in `assets/plates-v4.js` draws on demand, reuses a single bevelled mesh and a monochrome atlas and stops when hidden. When WebGL is unavailable or lost, Canvas 2D projects the same model and reuses the grid, selection and controls. If the renderer itself is missing, catalogue links and navigation remain available. Without JavaScript, visitors see the original titanium sculpture and can browse every project by anchor. The compact navigation on small screens supports keyboard input, and the catalogue switches to a native picker.
+The WebGL 2 renderer in `src/plates.js` draws on demand, reuses a single bevelled mesh and a monochrome atlas and stops when hidden. When WebGL is unavailable or lost, Canvas 2D projects the same model and reuses the grid, selection and controls. If the renderer itself is missing, catalogue links and navigation remain available. Without JavaScript, visitors see the original titanium sculpture and can browse every project by anchor. The compact navigation on small screens supports keyboard input, and the catalogue switches to a native picker.
 
 The renderer has a budget of 15 opaque draws per frame, one per project, with no extra lighting passes or particles. Its three mesh levels use 10, 7 or 5 segments per corner (528, 384 or 288 triangles per plate). The level follows the rendered size. Each card occupies one 384 × 224 tile in a shared mipmapped atlas. A single orthographic view is capped at 1400 × 1200, or 900 × 880 on narrow layouts. Studio highlights are simulated in the shader. No model, library or texture download is needed.
 

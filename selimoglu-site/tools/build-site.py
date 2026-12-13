@@ -1,7 +1,7 @@
 """Build crawlable EN/TR pages and discovery files with Python's standard library.
 
 Run: python tools/build-site.py
-Edit src/page.html, assets/site-v15.js and assets/plates-v4.js. Regenerate both index pages.
+Edit src/page.html, src/site.js and src/plates.js. Regenerate both index pages.
 """
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -111,6 +111,16 @@ for language in ('en', 'tr'):
     document = deepcopy(source)
     all_nodes = list(nodes(document))
     for node in all_nodes:
+        # The menu is already live as soon as the header arrives. Ship the
+        # first scene with its HTML so a slow script request cannot stall it.
+        if node.tag == 'script' and 'data-inline' in node.attrs:
+            name = node.attrs.pop('data-inline')
+            if name not in ('plates.js', 'site.js'):
+                raise ValueError(f'Unexpected inline script: {name}')
+            code = (ROOT / 'src' / name).read_text('utf-8')
+            if '</script' in code.lower():
+                raise ValueError(f'Unsafe inline delimiter in {name}')
+            node.children = ['\n' + code.rstrip() + '\n']
         if 'data-en' in node.attrs and 'data-tr' in node.attrs:
             node.children = [fill(node.attrs['data-' + language])]
         for attr in ('alt', 'aria', 'placeholder', 'href'):
