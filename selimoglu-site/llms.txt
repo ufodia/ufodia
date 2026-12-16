@@ -13,9 +13,9 @@
 
 ## Public projects
 - [Formsemble](https://github.com/ufodia/formsemble): Redesign a screen with a coding assistant. Compare the before and after views, then try the same task on each.
-- [Demandweft](https://github.com/ufodia/demandweft): Turn a buyer’s question into a sample task or a side-by-side comparison they can use to judge the fit.
-- [Decision Recheck](https://github.com/ufodia/decision-recheck): Check a product claim against the buyer’s requirements. See how the decision changes when the plan or its wording changes.
-- [IntentWeft](https://github.com/ufodia/intentweft): Review a code change against the original request. Trace each requirement to its evidence and flag what still needs testing.
+- [Demandweft](https://github.com/ufodia/demandweft): Turn a buyer’s question into a sample task. For CSV imports, use your real import rules and show which files the product supports.
+- [Decision Recheck](https://github.com/ufodia/decision-recheck): Compare a plan’s CSV export promise with the buyer’s budget. Recheck the decision when the price or the wording changes.
+- [IntentWeft](https://github.com/ufodia/intentweft): Check code against the original request. In the privacy example, inspect the analytics fields and flag any coordinates that should remain on the device.
 - [Sheet Sentry](https://github.com/ufodia/sheet-sentry): Compare two versions of a spreadsheet to see which formulas and values changed.
 - [CutOnce](https://github.com/ufodia/cutonce): Place rectangular pieces on an irregular sheet and review the proposed cutting layout.
 - [Agent Crash Lab](https://github.com/ufodia/agent-crash-lab): Run the same failure twice in a simulation. Compare how two recovery strategies affect the outcome.
@@ -26,7 +26,8 @@
 - [LocaleCrash](https://github.com/ufodia/locale-crash): Run English and Turkish inputs through two parsers and inspect differences in the JSON they produce.
 - [Paper Surgery](https://github.com/ufodia/paper-surgery): Put the text blocks in reading order and fix extraction errors before sending the text to an AI tool.
 - [Memory Mirror](https://github.com/ufodia/memory-mirror): Open an exported AI chat on your device and review sensitive details in context.
-- [Venturemorph](https://github.com/ufodia/venturemorph): Revisit product, growth and brand decisions with an AI assistant. Choose the next experiment using the evidence you have today.
+- [Venturemorph](https://github.com/ufodia/venturemorph): Revisit a product or brand decision as evidence changes. For a restaurant pilot, measure unassisted purchase approvals before committing to a new name.
+- [SealWeft](https://github.com/ufodia/sealweft): Verify a folder against a trusted inventory. Check its OpenSSH signature and compare file contents separately. SealWeft can also compare ZIP archives or encrypt a copy for one verified age recipient.
 
 ## GitHub community favourites
 - [BTC-PUZZLE](https://github.com/ufodia/BTC-PUZZLE): A CPU search tool for Bitcoin puzzles.
@@ -39,4 +40,4 @@
 
 
 ## Context
-The website labels conceptual artwork separately from real project screenshots. Hosted demos use examples; Formsemble, Demandweft, IntentWeft and Venturemorph are portable skills with setup links. Project panels explain limitations. This file is a concise navigation aid, not a guarantee of indexing or AI citation.
+The website labels conceptual artwork separately from real project screenshots. Hosted demos use examples; Formsemble, Demandweft, IntentWeft, Venturemorph and SealWeft include illustrated walkthroughs and setup links. Decision Recheck includes both an AI skill and a browser demo. Project panels explain limitations. This file is a concise navigation aid, not a guarantee of indexing or AI citation.

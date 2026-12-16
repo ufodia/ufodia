@@ -276,3 +276,43 @@ html:not(.is-enhanced) .project-panel{content-visibility:auto;contain-intrinsic-
  .project-panel .panel-kind{max-width:83%}
  .project-pager strong{font-size:14px}
 }
+
+/* Small, self-contained illustrations. A single pass per entry leaves the finding visible. */
+.skill-entry{display:none}
+.is-enhanced .skill-entry{display:flex;align-items:center;gap:12px;min-height:44px;width:fit-content;color:var(--blue);font-weight:610}
+.skill-entry:hover{text-decoration:underline;text-underline-offset:4px}
+.skill-plate{display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;gap:4%;border-block:1px solid #edc1844f;padding:22px 0;margin-top:26px;container-type:inline-size}
+.skill-plate svg{color:#eac187;width:100%;background:radial-gradient(ellipse,#6e452455,transparent 72%)}
+.plate-paper{fill:#231e19}
+.plate-guides{opacity:.53;stroke-width:1.2}
+.plate-trail{stroke-dasharray:4 6;stroke-width:2.3}
+.plate-foil{fill:#f5d396}
+.plate-alert{stroke:#ffa585}
+.plate-cost{font:600 20px var(--mono);stroke:none;fill:#f6e6c9;text-anchor:middle}
+.skill-plate .micro{color:var(--gold);display:block;margin-bottom:6px}
+.skill-plate strong{display:block;font:400 clamp(31px,5.7cqw,47px)/1.08 var(--display);letter-spacing:-.012em;text-wrap:balance}
+.skill-plate p{font-size:clamp(15px,2.56cqw,18px);line-height:1.45;margin-top:9px;color:#e5ddce;text-wrap:pretty}
+.check-sample summary{cursor:pointer;color:var(--gold);padding:15px 0}
+.check-sample .cli-example{margin-top:0}
+@media(max-width:560px),(min-width:901px) and (max-width:1050px){
+ .skill-plate{grid-template-columns:1fr;gap:14px}
+ .skill-plate svg{width:min(100%,268px);margin:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes plate-track{from{stroke-dashoffset:50}}
+ @keyframes plate-tap{0%{transform:translateX(-97px)}}
+ @keyframes plate-ring{from{opacity:0;transform:scale(.6)}48%{opacity:1;transform:scale(1.25)}}
+ @keyframes plate-imprint{0%{opacity:0;transform:scale(1.32)}65%{opacity:1;transform:scale(.92)}}
+ @keyframes plate-rise{from{transform:scaleY(.19)}}
+ .skill-plate.entered .plate-trail{animation:plate-track 2s ease-in-out}
+ .skill-plate.entered .plate-control{animation:plate-tap 1.1s .52s var(--ease) backwards}
+ .skill-plate.entered .plate-beacon{transform-origin:112px 120px;animation:plate-ring 1.25s ease-in-out}
+ .skill-plate.entered .plate-stamp{transform-box:fill-box;transform-origin:center;animation:plate-imprint .78s .72s var(--ease) backwards}
+ .skill-plate.entered .plate-grow{transform-origin:0 159px;animation:plate-rise 1.2s .2s var(--ease) backwards}
+}
+@media(forced-colors:active){
+ .skill-plate svg{color:CanvasText}
+ .plate-alert{stroke:CanvasText}
+ .plate-paper{fill:Canvas}
+ .plate-foil,.plate-cost{fill:CanvasText}
+}

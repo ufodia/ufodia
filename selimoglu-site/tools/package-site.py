@@ -13,6 +13,8 @@ class Assets(HTMLParser):
         super().__init__()
         self.paths = set()
         self.projects = []
+        self.skills = set()
+        self.plates = set()
         self.links = set()
         self.ids = set()
 
@@ -20,6 +22,10 @@ class Assets(HTMLParser):
         attrs = dict(attrs)
         if 'data-panel' in attrs:
             self.projects.append(attrs['data-panel'])
+        if 'data-select' in attrs and 'skill' in attrs.get('data-group', '').split():
+            self.skills.add(attrs['data-select'])
+        if attrs.get('class') == 'skill-plate':
+            self.plates.add(self.projects[-1])
         if 'id' in attrs:
             self.ids.add(attrs['id'])
         if 'href' in attrs:
@@ -47,8 +53,14 @@ for name in pages:
         story = '/tr/arsiv/7december/' if name.startswith('tr/') else '/archive/7december/'
         if not {'#archive-note', story} <= document.links or not {'archive-note', 'light', 'trace', 'test', 'share'} <= document.ids:
             raise SystemExit(f'{name}: missing archive links or story chapters')
-        if not {'formsemble', 'demandweft'} <= set(document.projects) or len(document.projects) < 15:
+        required = {'formsemble', 'demandweft', 'intent', 'decision', 'venturemorph', 'sealweft'}
+        if not required <= document.skills or not required <= document.plates or len(document.projects) < 16:
             raise SystemExit(f'{name}: incomplete project catalogue')
+        locale = '?lang=tr' if name.startswith('tr/') else ''
+        guides = {f'https://ufodia.github.io/{repo}/{locale}' for repo in
+                  ('formsemble', 'demandweft', 'intentweft', 'venturemorph', 'sealweft')}
+        if not guides <= document.links or 'https://decision-recheck.vercel.app/#demo' not in document.links:
+            raise SystemExit(f'{name}: missing a localized skill walkthrough or Decision Recheck demo')
         if catalogue is not None and document.projects != catalogue:
             raise SystemExit('The two languages contain different projects or project orders')
         catalogue = document.projects

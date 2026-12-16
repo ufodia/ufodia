@@ -65,6 +65,8 @@ def render(node):
         return ''.join(render(child) for child in node.children)
     attrs = ''.join(' ' + key + ('="' + escape(str(value), quote=True) + '"' if value is not None else '')
                     for key, value in node.attrs.items())
+    if node.tag == 'svg':
+        attrs = attrs.replace(' viewbox=', ' viewBox=')
     opening = '<' + node.tag + attrs + '>'
     if node.tag in VOID:
         return opening
@@ -88,7 +90,8 @@ for position, option in enumerate((node for node in source_nodes if 'data-select
 
 # Derive the project index and each count from the catalogue used to render both languages.
 hosted = [panel for panel in panels.values() if any(
-    'demo-link' in node.attrs.get('class', '') and not node.attrs.get('href', '').startswith('https://github.com/')
+    'demo-link' in node.attrs.get('class', '') and 'data-walkthrough' not in node.attrs
+    and not node.attrs.get('href', '').startswith('https://github.com/')
     for node in nodes(panel))]
 skills = [option for option in source_nodes if 'data-select' in option.attrs
           and 'skill' in option.attrs['data-group'].split()]
@@ -108,7 +111,7 @@ descriptions = {
 descriptions = {lang: fill(description) for lang, description in descriptions.items()}
 titles = {'en': 'Selimoglu Idea Foundry | Browser Demos & Open-Source AI Skills', 'tr': 'Selimoglu Idea Foundry | Tarayıcı Demoları ve Yapay Zekâ Becerileri'}
 # Both locales share one cacheable stylesheet and a deferred enhancement.
-for output, sources in [('atelier-light-v1.css', ['atelier.css', 'december-note.css']), ('studio-light-v1.js', ['light.js', 'site.js', 'story.js'])]:
+for output, sources in [('atelier-light-v2.css', ['atelier.css', 'december-note.css']), ('studio-light-v2.js', ['light.js', 'site.js', 'story.js'])]:
     bundle = '\n\n'.join((ROOT / 'src' / name).read_text('utf-8').strip() for name in sources)
     (ROOT / 'assets' / output).write_text(bundle + '\n', encoding='utf-8', newline='\n')
 project_records = []
@@ -201,8 +204,8 @@ for language in ('en', 'tr'):
 
 (ROOT / 'sitemap.xml').write_text('''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://selimoglu.org/</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://selimoglu.org/tr/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://selimoglu.org/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://selimoglu.org/tr/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://selimoglu.org/archive/7december/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://selimoglu.org/tr/arsiv/7december/</loc><lastmod>2026-12-13</lastmod></url>
 </urlset>
@@ -227,5 +230,5 @@ for node in featured:
     link = next(item for item in descendants if item.tag == 'a')
     description = next(item.attrs['data-en'] for item in descendants if item.tag == 'p')
     overview += f"- [{node.attrs['data-featured-repo']}]({link.attrs['href']}): {description}\n"
-overview += '\n\n## Context\nThe website labels conceptual artwork separately from real project screenshots. Hosted demos use examples; Formsemble, Demandweft, IntentWeft and Venturemorph are portable skills with setup links. Project panels explain limitations. This file is a concise navigation aid, not a guarantee of indexing or AI citation.\n'
+overview += '\n\n## Context\nThe website labels conceptual artwork separately from real project screenshots. Hosted demos use examples; Formsemble, Demandweft, IntentWeft, Venturemorph and SealWeft include illustrated walkthroughs and setup links. Decision Recheck includes both an AI skill and a browser demo. Project panels explain limitations. This file is a concise navigation aid, not a guarantee of indexing or AI citation.\n'
 (ROOT / 'llms.txt').write_text(archive_links(overview), encoding='utf-8')

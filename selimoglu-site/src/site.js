@@ -111,6 +111,16 @@
   function readProjectHash(event) {
     // A queued anchor event must not reset search after a later filter update.
     if (event?.newURL && new URL(event.newURL).hash !== location.hash) return;
+    if (location.hash === '#skills') {
+      search.value = '';
+      activeFilter = 'skill';
+      filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === activeFilter)));
+      applyFilters();
+      // Keep this collection deep link when switching languages.
+      history.replaceState(null, '', location.pathname + location.search + '#skills');
+      updateLanguageLinks();
+      return;
+    }
     const id = location.hash.startsWith('#project-') ? location.hash.slice(9) : '';
     if (options.some(option => option.dataset.select === id)) {
       resetFilters();
@@ -158,10 +168,18 @@
   });
   filters.forEach(button => button.addEventListener('click', () => {
     activeFilter = button.dataset.filter;
+    if (location.hash === '#skills' && activeFilter !== 'skill') {
+      history.replaceState(null, '', location.pathname + location.search + '#work');
+      updateLanguageLinks();
+    }
     filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     applyFilters();
   }));
   search.addEventListener('input', applyFilters);
+  document.querySelector('.skill-entry').addEventListener('click', event => {
+    // A same-fragment jump after a search needs to restore the full collection too.
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && location.hash === '#skills') readProjectHash();
+  });
   picker.addEventListener('change', () => select(picker.value));
   document.querySelector('.reset-search').addEventListener('click', () => {
     resetFilters();
@@ -248,7 +266,7 @@
     const script=document.createElement('script');
     script.src='/assets/escapement-v1.js';document.head.append(script);
   },'380px 0px');
-  const scenes=document.querySelectorAll('.section-heading,.work-start-list li,.archive-note .wrap,.community-head,.github-feature-card,.approach-head,.principles li,.contact-layout,.process-image');
+  const scenes=document.querySelectorAll('.skill-plate,.section-heading,.work-start-list li,.archive-note .wrap,.community-head,.github-feature-card,.approach-head,.principles li,.contact-layout,.process-image');
   if(window.IntersectionObserver){
     const enter=new IntersectionObserver(entries=>{
       for(const e of entries)e.target.classList.toggle('entered',e.isIntersecting);

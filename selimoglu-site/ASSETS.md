@@ -2,6 +2,8 @@
 
 The current editable mark is `assets/selimoglu-light.svg`. Three curves and a four-point star form the studio signature. The final chapter in `src/light.js` samples its silhouette. The intermediate drawings and glow are computed from procedural geometry. `tools/render-light.cjs` exports the four numbered WebP fallbacks, the smaller initial still, the paper grain, the touch icon and both social cards. `tools/engrave.py` draws the spreadsheet, decision and document illustrations in the catalogue. The approach section shows the actual Paper Surgery interface.
 
+The six skill illustrations are original inline SVG drawings in `src/page.html`. They use simplified examples whose findings are also stated in English and Turkish. Entry animation is defined in `src/atelier.css`. The Decision Recheck screenshot remains available separately from its example chart.
+
 ## Historical artwork
 
 The earlier blue mark, `assets/selimoglu-orbit.svg`, and `src/orbit.js` belong to the previous preview. The local build references the new light field. The clock uses separate dial and case SVG files.
