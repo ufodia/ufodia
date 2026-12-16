@@ -68,10 +68,22 @@
     changedAt=performance.now();
     dirty=true;
   }
+  let slowFrames=0;
+  function resetCadence(){
+    slowFrames=0;
+    stamp=0;
+  }
   function tick(now){
     frame=0;
     if(!visible||!flow||document.hidden)return;
-    const dt=Math.min(64,Math.max(1,now-stamp));
+    // Some drivers accept WebGL but cannot keep up. Measure actual frame
+    // intervals before the simulation clamps them. Ignore isolated stalls.
+    const elapsed=now-stamp;
+    if(engine){
+      slowFrames=stamp && elapsed>90 ? slowFrames+1 : 0;
+      if(slowFrames>=4){fallback();return}
+    }
+    const dt=Math.min(64,Math.max(1,elapsed));
     if(!dirty&&dt<31&&Math.abs(at-active)<.002){schedule();return}
     phase+=dt/1000;stamp=now;
     x+=(tx-x)*.115;y+=(ty-y)*.115;
@@ -105,13 +117,14 @@
       const logo=document.querySelector('.brand-mark');
       await logo.decode();
       if(!flow||!visible)return;
-      const renderer=await lightField(canvas,logo);
-      if(!failed){engine=renderer;schedule()}
+      const renderer=await lightField(canvas,logo,1,{realtime:true});
+      if(!failed){resetCadence();engine=renderer;schedule()}
     }catch{fallback()}finally{busy=false}
   }
   function layout(){
     const next=!stopped&&!reduced.matches&&!small.matches;
     const change=flow!==next;
+    if(change)resetCadence();
     flow=next;
     root.classList.toggle('flow',flow);
     root.classList.toggle('stopped',stopped&&!reduced.matches&&!small.matches);
@@ -142,6 +155,7 @@
   });
   canvas.addEventListener('webglcontextlost',fallback);
   if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+    resetCadence();
     visible=entry.isIntersecting;
     if(visible&&flow){update(true);begin();schedule()}
   }).observe(home);
@@ -152,7 +166,7 @@
   window.addEventListener('scroll',()=>{if(flow){update(false);schedule()}},{passive:true});
   window.addEventListener('resize',layout);
   for(const preference of [small,reduced])preference.addEventListener('change',layout);
-  document.addEventListener('visibilitychange',schedule);
+  document.addEventListener('visibilitychange',()=>{resetCadence();schedule()});
   layout();
   // Let the poster and typography paint before asking for a graphics context.
   function awaken(){

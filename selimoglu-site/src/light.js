@@ -1,7 +1,11 @@
 /* Aperture. One shared 3D point field, from the first spark to the studio mark.
    x is horizontal; y is up. Light is painted additively on a black surface. */
-async function lightField(canvas, emblem, detail=1) {
-  const gl=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false,powerPreference:'low-power'});
+async function lightField(canvas, emblem, detail=1, {realtime=false}={}) {
+  // Still exports can afford software rendering. The interactive story cannot.
+  const gl=canvas.getContext('webgl2',{
+    alpha:false,depth:false,antialias:false,powerPreference:'low-power',
+    failIfMajorPerformanceCaveat:realtime
+  });
   if (!gl) throw Error('WebGL 2 unavailable');
   const mobile=matchMedia('(max-width:760px)').matches;
   const count=Math.floor((mobile?82000:180000)*detail);

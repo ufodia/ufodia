@@ -111,7 +111,7 @@ descriptions = {
 descriptions = {lang: fill(description) for lang, description in descriptions.items()}
 titles = {'en': 'Selimoglu Idea Foundry | Browser Demos & Open-Source AI Skills', 'tr': 'Selimoglu Idea Foundry | Tarayıcı Demoları ve Yapay Zekâ Becerileri'}
 # Both locales share one cacheable stylesheet and a deferred enhancement.
-for output, sources in [('atelier-light-v2.css', ['atelier.css', 'december-note.css']), ('studio-light-v2.js', ['light.js', 'site.js', 'story.js'])]:
+for output, sources in [('atelier-light-v2.css', ['atelier.css', 'december-note.css']), ('studio-light-v3.js', ['light.js', 'site.js', 'story.js'])]:
     bundle = '\n\n'.join((ROOT / 'src' / name).read_text('utf-8').strip() for name in sources)
     (ROOT / 'assets' / output).write_text(bundle + '\n', encoding='utf-8', newline='\n')
 project_records = []
